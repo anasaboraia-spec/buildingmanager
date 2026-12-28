@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0F4C5C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="إدارة العمارة">
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>إدارة العمارة واتحاد الملاك </title>
+<style>
+  :root {
+    --bg: #EEF3FA;
+    --card: #F6F9FE;
+    --ink: #1C2B45;
+    --muted: #6B7C96;
+    --blue: #2F6FED;
+    --blue-dark: #1E54C7;
+    --green: #16A34A;
+    --red: #EF4444;
+    --amber: #D97706;
+    --shadow-out: 8px 8px 18px rgba(163, 182, 212, 0.45), -8px -8px 18px rgba(255, 255, 255, 0.95);
+    --shadow-in: inset 3px 3px 7px rgba(163, 182, 212, 0.35), inset -3px -3px 7px rgba(255, 255, 255, 0.9);
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif; }
+  body {
+    margin: 0;
+    background: linear-gradient(180deg, #EAF0F9 0%, #F4F7FC 55%, #EBF0F8 100%);
+    color: var(--ink);
+    padding-bottom: 92px;
+  }
+  .app-top {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 14px 16px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand-chip {
+    width: 48px; height: 48px; border-radius: 16px;
+    background: var(--card); box-shadow: var(--shadow-out);
+    display: grid; place-items: center; font-size: 24px;
+  }
+  .greet-box { text-align: right; }
+  .greet-box .hello { font-size: 20px; font-weight: 800; color: var(--ink); line-height: 1.2; }
+  .greet-box .role { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+  .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill-btn {
+    border: none; border-radius: 14px; padding: 8px 12px; font-size: 12px; font-weight: 700;
+    background: var(--card); color: var(--ink); box-shadow: var(--shadow-out); cursor: pointer;
+  }
+  .pill-btn.danger { color: #B91C1C; }
+  .date-bar {
+    max-width: 980px; margin: 8px auto 10px; padding: 0 16px;
+  }
+  .date-card {
+    background: var(--card); border-radius: 20px; padding: 11px 16px;
+    box-shadow: var(--shadow-out); display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-weight: 700; font-size: 14px; color: var(--ink);
+  }
+  .seg-wrap {
+    max-width: 980px; margin: 0 auto 12px; padding: 0 16px;
+  }
+  .seg-box {
+    background: #E5ECF6; border-radius: 22px; padding: 5px;
+    box-shadow: var(--shadow-in); display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  .seg-btn {
+    border: none; border-radius: 18px; padding: 10px; font-weight: 800; font-size: 14px;
+    background: transparent; color: var(--muted); cursor: pointer; transition: 0.2s;
+  }
+  .seg-btn.active {
+    background: linear-gradient(135deg, #4B83F5, #255AD6); color: #fff;
+    box-shadow: 0 6px 14px rgba(37, 90, 214, 0.35);
+  }
+  .period-title {
+    text-align: center; font-size: 17px; font-weight: 800; color: var(--ink); margin: 6px 0 12px;
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+  .tab { display: none; }
+  .tab.active { display: block; }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px;
+  }
+  @media (min-width: 720px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .kpi {
+    background: var(--card); border-radius: 24px; padding: 14px;
+    box-shadow: var(--shadow-out); display: flex; align-items: center; gap: 12px;
+  }
+  .icon-3d {
+    border: 2px solid rgba(255,255,255,0.95);
+    filter: contrast(1.25) saturate(1.4) drop-shadow(0 2px 4px rgba(0,0,0,0.22)); font-weight: 900;
+    width: 50px; height: 50px; border-radius: 16px; flex-shrink: 0;
+    display: grid; place-items: center; font-size: 24px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 6px 12px rgba(15, 23, 42, 0.08);
+  }
+  .ic-green { background: linear-gradient(145deg, #DCFCE7, #BBF7D0); }
+  .ic-red { background: linear-gradient(145deg, #FEE2E2, #FECACA); }
+  .ic-blue { background: linear-gradient(145deg, #DBEAFE, #BFDBFE); }
+  .ic-amber { background: linear-gradient(145deg, #FEF3C7, #FDE68A); }
+  .ic-purple { background: linear-gradient(145deg, #EDE9FE, #DDD6FE); }
+  .kpi-meta { flex: 1; min-width: 0; text-align: right; }
+  .kpi .label { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .kpi .val { font-size: 20px; font-weight: 900; margin-top: 2px; }
+  .kpi .unit { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .kpi.success .val { color: var(--green); }
+  .kpi.danger .val { color: var(--red); }
+  .kpi.warn .val { color: var(--blue-dark); }
+  .kpi.amber .val { color: var(--amber); }
+
+  .sec-heading { font-size: 16px; font-weight: 800; color: var(--ink); margin: 14px 2px 10px; }
+  .quick-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px;
+  }
+  .q-tile {
+    background: var(--card); border: none; border-radius: 22px; padding: 13px 14px;
+    box-shadow: var(--shadow-out); display: flex; align-items: center; gap: 11px;
+    cursor: pointer; text-align: right; color: var(--ink); font-weight: 800; font-size: 14px;
+  }
+  .q-tile:active { box-shadow: var(--shadow-in); }
+  .mini-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;
+  }
+  .card {
+    background: var(--card); border-radius: 24px; padding: 16px;
+    box-shadow: var(--shadow-out); margin-bottom: 14px;
+  }
+  .card h2 {
+    margin: 0 0 12px; font-size: 16px; color: var(--ink);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+  .form-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; align-items: end;
+  }
+  label.fld { display: flex; flex-direction: column; font-size: 12px; font-weight: 700; color: var(--muted); gap: 4px; }
+  input, select {
+    padding: 10px 12px; border: none; border-radius: 14px;
+    font-size: 14px; background: #E9EFF8; color: var(--ink); outline: none; box-shadow: var(--shadow-in);
+  }
+  .btn {
+    padding: 10px 14px; border: none; border-radius: 15px; font-weight: 800;
+    cursor: pointer; font-size: 13px; box-shadow: var(--shadow-out);
+  }
+  .btn-primary { background: linear-gradient(135deg, #4B83F5, #255AD6); color: #fff; }
+  .btn-accent { background: linear-gradient(135deg, #F59E0B, #D97706); color: #fff; }
+  .btn-success { background: linear-gradient(135deg, #22C55E, #16A34A); color: #fff; }
+  .btn-danger { background: linear-gradient(135deg, #F87171, #DC2626); color: #fff; padding: 6px 11px; font-size: 12px; }
+  .btn-outline { background: var(--card); color: var(--ink); }
+  .table-wrap { overflow-x: auto; border-radius: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 8px; border-bottom: 1px solid #DCE5F2; text-align: center; white-space: nowrap; }
+  th { background: #2F6FED; color: #fff; font-weight: 700; position: sticky; top: 0; }
+  tr:nth-child(even) td { background: rgba(255,255,255,0.55); }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .b-ok { background: #DCFCE7; color: #15803D; }
+  .b-bad { background: #FEE2E2; color: #B91C1C; }
+  .b-warn { background: #FEF3C7; color: #B45309; }
+  .preview-box {
+    margin-top: 12px; padding: 12px; border-radius: 16px;
+    background: #E9F1FD; font-size: 13px; color: #1E3A8A; box-shadow: var(--shadow-in);
+  }
+  .month-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .m-pill { background: #fff; color: #1E54C7; padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; }
+  .receipt-box { max-width: 600px; margin: 0 auto; border-radius: 22px; overflow: hidden; background: #fff; box-shadow: var(--shadow-out); }
+  .receipt-head { background: linear-gradient(135deg, #4B83F5, #255AD6); color: #fff; text-align: center; padding: 16px; }
+  .receipt-head h3 { margin: 0; font-size: 19px; }
+  .receipt-body { padding: 16px; }
+  .r-row { display: flex; justify-content: space-between; padding: 8px 10px; border-bottom: 1px solid #EEF2F6; font-size: 14px; gap: 12px; }
+  .r-row strong { color: #1E54C7; }
+  .r-months { margin: 12px 0; padding: 10px; background: #F4F7FC; border-radius: 12px; font-size: 13px; }
+  .r-sign { display: flex; justify-content: space-between; padding: 26px 16px 8px; font-weight: 700; font-size: 13px; }
+  .banner {
+    max-width: 980px; margin: 0 auto 12px; padding: 8px 14px; border-radius: 16px;
+    background: #FFFBEB; color: #92400E; font-size: 12px; font-weight: 700;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    box-shadow: var(--shadow-in);
+  }
+  .bottom-nav {
+    position: fixed; bottom: 10px; left: 12px; right: 12px; max-width: 960px; margin: 0 auto;
+    background: rgba(246, 249, 254, 0.96); backdrop-filter: blur(10px);
+    border-radius: 26px; padding: 8px 10px; box-shadow: var(--shadow-out);
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; z-index: 60;
+  }
+  .b-item {
+    border: none; background: transparent; border-radius: 18px; padding: 6px 4px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer;
+  }
+  .b-item.active {
+    background: linear-gradient(135deg, #4B83F5, #255AD6); color: #fff;
+    box-shadow: 0 6px 14px rgba(37, 90, 214, 0.3);
+  }
+  .b-item .bi { font-size: 18px; line-height: 1; }
+  .toast {
+    position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
+    background: #1C2B45; color: #fff; padding: 10px 20px; border-radius: 14px;
+    font-size: 13px; font-weight: 700; display: none; z-index: 999;
+  }
+  @media print {
+    .app-top, .date-bar, .seg-wrap, .banner, .bottom-nav, .no-print { display: none !important; }
+    body { background: #fff; padding: 0; }
+    .card { box-shadow: none; padding: 0; }
+    .tab { display: none !important; }
+    .tab.print-target { display: block !important; }
+  }
+
+  .units-toolbar { display:flex; flex-direction:column; gap:10px; margin-bottom:14px; }
+  .search-box { width:100%; padding:12px 14px; border:none; border-radius:18px; background:#F6F9FE; box-shadow:var(--shadow-in); font-size:14px; color:var(--ink); }
+  .filter-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; background:#E5ECF6; padding:5px; border-radius:18px; box-shadow:var(--shadow-in); }
+  .f-btn { border:none; background:transparent; padding:8px; border-radius:14px; font-weight:800; font-size:13px; color:var(--muted); cursor:pointer; }
+  .f-btn.active { background:#fff; color:#1E54C7; box-shadow:0 4px 10px rgba(37,90,214,0.14); }
+  .floor-tag { display:inline-block; background:#DCE8FA; color:#1E54C7; font-weight:800; font-size:12px; padding:4px 12px; border-radius:12px; margin:10px 0 6px; }
+  .unit-card {
+    background:var(--card); border-radius:20px; padding:12px 14px; margin-bottom:8px;
+    box-shadow:var(--shadow-out); display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer;
+  }
+  .unit-card:active { box-shadow:var(--shadow-in); }
+  .unit-card-left { display:flex; align-items:center; gap:10px; min-width:0; }
+  .unit-card-title { font-weight:800; font-size:14px; color:var(--ink); }
+  .unit-card-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+  .unit-card-right { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+  .detail-header {
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:var(--card); padding:12px 14px; border-radius:20px; box-shadow:var(--shadow-out); margin-bottom:14px;
+  }
+  .detail-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
+  .owner-box {
+    margin-top:12px; padding:14px; border-radius:18px; background:#EFF6FF; border:1px solid #BFDBFE;
+  }
+
+  body.inner .date-bar, body.inner .seg-wrap, body.inner .banner { display:none !important; }
+  .report-btn { width:100%; margin-bottom:14px; }
+  .late-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-top:1px solid #E4EDEE; font-size:14px; }
+  .late-amt { color:var(--red); font-weight:800; margin-top:2px; }
+  .wa-mini { border:none; background:#16A34A; color:#fff; border-radius:10px; width:34px; height:34px; font-size:16px; cursor:pointer; vertical-align:middle; }
+  /* v5 look */
+  :root { --bg:#F3F6F6; --card:#fff; --ink:#132A2F; --muted:#5F7378; --blue:#0F6E7C; --blue-dark:#0F4C5C;
+    --shadow-out:0 1px 2px rgba(15,60,70,.06),0 6px 18px rgba(15,60,70,.07); --shadow-in:inset 0 0 0 1px #D8E3E4; }
+  body { background:var(--bg); }
+  input, select, .search-box { background:#F7FAFA; min-height:44px; font-size:16px; }
+  .btn { min-height:42px; }
+  .seg-box, .filter-tabs { background:#E4EDEE; }
+  .seg-btn.active, .btn-primary, .b-item.active, .receipt-head { background:var(--blue-dark); color:#fff; box-shadow:none; }
+  th { background:var(--blue-dark); }
+  .f-btn.active, .m-pill { color:var(--blue-dark); }
+  .kpi { border-radius:18px; }
+  .kpi.warn { grid-column:1/-1; order:-1; background:var(--blue-dark); color:#fff; }
+  .kpi.warn .val { color:#fff; font-size:30px; }
+  .kpi.warn .label, .kpi.warn .unit { color:#CDE3E6; }
+  .icon-3d { filter:none; border:0; box-shadow:none; width:42px; height:42px; font-size:20px; }
+  .q-tile { justify-content:center; min-height:56px; border-radius:16px; }
+  .q-tile.primary { background:#E36414; color:#fff; }
+  .bottom-nav { bottom:0; left:0; right:0; border-radius:20px 20px 0 0; padding-bottom:calc(8px + env(safe-area-inset-bottom)); }
+  .toast { bottom:90px; }
+  #installBar { bottom:90px !important; }
+  .app-top { padding-top:10px; }
+  .greet-box .hello { font-size:17px; }
+  .date-card { background:none; box-shadow:none; padding:0; color:var(--muted); font-size:13px; }
+  .date-bar { margin:2px auto 8px; }
+  .seg-btn { padding:6px; }
+  .period-title { display:none; }
+  #overdueAlertBanner { display:none !important; }
+  .kpi { padding:12px; }
+  .kpi.warn { text-align:center; }
+  .kpi.warn .kpi-meta { text-align:center; }
+  .kpi-grid .kpi.amber { grid-column:1/-1; }
+</style>
+</head>
+<body>
+
+<div class="app-top no-print">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div class="brand-chip">🏢</div>
+    <div class="greet-box">
+      <div class="hello" id="appHello">مرحباً أمين الصندوق</div>
+      <div class="role" id="appRole">Owner · اسم العقار</div>
+    </div>
+  </div>
+  <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+</div>
+
+<div class="date-bar no-print">
+  <div class="date-card" id="todayCard"></div>
+</div>
+
+<div class="seg-wrap no-print">
+  <div class="seg-box">
+    <button id="segAnnual" class="seg-btn" onclick="setPeriodMode('annual')">سنوي</button>
+    <button id="segMonthly" class="seg-btn active" onclick="setPeriodMode('monthly')">شهري</button>
+  </div>
+  <div class="period-title" id="periodTitle">ديسمبر 2026</div>
+</div>
+
+<div class="banner no-print" id="backupBanner">
+  <span id="backupStatusText">🟢 أوفلاين 100% — جاهز للعمل</span>
+  <button class="pill-btn" onclick="exportBackup()">حفظ نسخة الآن</button>
+</div>
+<div id="overdueAlertBanner" class="banner no-print" style="display:none;background:#FEF2F2;color:#991B1B;border:1px solid #FECACA;">
+  <span id="overdueAlertText"></span>
+  <button class="pill-btn" style="background:#16A34A;color:#fff;" onclick="sendNextOverdueReminder()">📨 إرسال تذكير واتساب (للمتأخر التالي)</button>
+</div>
+
+<main>
+  <!-- Dashboard -->
+  <section id="dashboard" class="tab active">
+    <div class="kpi-grid" id="kpiGrid"></div>
+    <div class="quick-grid">
+      <button class="q-tile primary" onclick="goTab('receipts')">💰 تسجيل تحصيل</button>
+      <button class="q-tile" onclick="goTab('settings')"><span class="icon-3d ic-blue">⚙️</span><span>إعدادات العقار</span></button>
+  <button class="q-tile" onclick="goTab('expenses')">📕 تسجيل مصروف</button>
+    </div>
+    <button class="q-tile report-btn" onclick="shareMonthlyReport()">📤 مشاركة تقرير الشهر للسكان</button>
+    <div class="card" id="lateCard"></div>
+    <div class="card">
+      <h2>📊 أحدث وصولات التوريد</h2>
+      <div class="table-wrap"><table id="recentReceiptsTable"></table></div>
+    </div>
+  </section>
+
+  <!-- Receipt Log / Supply Voucher -->
+  <section id="receipts" class="tab">
+    <div class="card">
+      <h2>➕ إصدار وصل توريد جديد <span style="font-size:12px;color:var(--muted);font-weight:400;">(اكتب المبلغ فقط — يتقسم تلقائياً على الشهور ويرحّل الفائض لـ 2027 وما بعدها)</span></h2>
+      <form id="receiptForm" class="form-grid" onsubmit="addReceipt(event)">
+        <label class="fld">رقم الوصل<input type="text" id="recNo" required /></label>
+        <label class="fld">التاريخ<input type="date" id="recDate" required /></label>
+        <label class="fld">رقم الشقة<select id="recApt" required onchange="previewAptInfo()"></select></label>
+        <label class="fld">المبلغ المدفوع (ج.م)<input type="number" id="recAmount" min="1" step="1" required placeholder="مثال: 500" oninput="previewAptInfo()" /></label>
+        <label class="fld">طريقة الدفع
+          <select id="recMethod">
+            <option value="نقدي">نقدي</option>
+            <option value="تحويل بنكي">تحويل بنكي</option>
+            <option value="إنستاباي">إنستاباي</option>
+            <option value="فودافون كاش">فودافون كاش</option>
+          </select>
+        </label>
+        <label class="fld">صورة مرفقة (اختياري)<input type="file" id="recPhoto" accept="image/*" onchange="handlePhotoPreview(event, 'recPhotoPreview')" /></label>
+        <label class="fld">ملاحظات<input type="text" id="recNotes" placeholder="اختياري" /></label>
+        <button type="submit" class="btn btn-primary">حفظ وصل التوريد</button>
+      </form>
+      <div id="recPhotoPreview" style="margin-top:8px;"></div>
+      <div id="aptPreview" class="preview-box"></div>
+    </div>
+    <div class="card">
+      <h2>🧾 سجل وصولات التوريد الكامل</h2>
+      <div class="table-wrap"><table id="receiptsTable"></table></div>
+    </div>
+  </section>
+
+  <!-- Printable Receipt -->
+  <section id="print_receipt" class="tab">
+    <div class="card no-print">
+      <div class="form-grid">
+        <label class="fld">اختر رقم الوصل للعرض والمشاركة
+          <select id="pickReceipt" onchange="renderReceiptCard()"></select>
+        </label>
+        <button class="btn btn-accent" onclick="printSection('print_receipt')">🖨️ حفظ PDF / طباعة الإيصال</button>
+        <button class="btn btn-success" onclick="shareReceiptImage(Number(document.getElementById('pickReceipt').value || 0))">📤 إرسال صورة الوصل</button>
+      </div>
+    </div>
+    <div id="receiptCardContainer"></div>
+  </section>
+
+  <!-- Collection 2026 -->
+  <section id="collection2026" class="tab">
+    <div class="card">
+      <h2>📅 تحصيل الشهرية 2026 <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-accent" onclick="printSection('collection2026')">🖨️ حفظ PDF</button><button class="btn btn-success" onclick="shareReportText(2026)">📤 مشاركة</button></div></h2>
+      <div class="table-wrap"><table id="col2026Table"></table></div>
+    </div>
+  </section>
+
+  <!-- Collection 2027 -->
+  <section id="collection2027" class="tab">
+    <div class="card">
+      <h2>📆 تحصيل 2027 <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-accent" onclick="printSection('collection2027')">🖨️ حفظ PDF</button><button class="btn btn-success" onclick="shareReportText(2027)">📤 مشاركة</button></div></h2>
+      <div class="table-wrap"><table id="col2027Table"></table></div>
+    </div>
+  </section>
+
+  <!-- Arrears -->
+  <section id="arrears" class="tab">
+    <div class="card">
+      <h2>⚠️ كشف المتأخرات <span class="no-print" style="font-size:12px;font-weight:700;">يوم الاستحقاق الشهري: <input type="number" id="dueDayInput" min="1" max="28" value="10" style="width:64px;padding:4px;text-align:center;" onchange="updateDueDay(this.value)" /></span>
+        <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-accent" onclick="printSection('arrears')">🖨️ حفظ PDF / طباعة الكشف</button>
+          <button class="btn btn-success" onclick="shareArrearsText()">📤 مشاركة / واتساب</button>
+        </div>
+      </h2>
+      <div class="table-wrap"><table id="arrearsTable"></table></div>
+    </div>
+  </section>
+
+  <!-- Expenses -->
+  <section id="expenses" class="tab">
+    <div class="card">
+      <h2>➕ إضافة مصروف جديد</h2>
+      <form class="form-grid" onsubmit="addExpense(event)">
+        <label class="fld">التاريخ<input type="date" id="expDate" required /></label>
+        <label class="fld">بند المصروف<input type="text" id="expCat" placeholder="صيانة مصعد / كهرباء / نظافة" required /></label>
+        <label class="fld">التفاصيل<input type="text" id="expDet" placeholder="وصف مختصر" /></label>
+        <label class="fld">المبلغ (ج.م)<input type="number" id="expAmt" min="1" required /></label>
+        <label class="fld">صورة فاتورة (اختياري)<input type="file" id="expPhoto" accept="image/*" onchange="handleExpPhoto(event)" /></label>
+        <label class="fld">طريقة الدفع
+          <select id="expMethod">
+            <option value="نقدي">نقدي</option>
+            <option value="تحويل بنكي">تحويل بنكي</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-primary">إضافة المصروف</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>💸 سجل المصروفات</h2>
+      <div class="table-wrap"><table id="expensesTable"></table></div>
+    </div>
+  </section>
+
+  <!-- Units & Monthly Fee Editor -->
+  <section id="units" class="tab">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <h2 style="margin:0;">🏢 الشقق وبيانات السكان (<span id="unitsCountLabel">0</span> شقة)</h2>
+        <button class="btn btn-outline" onclick="goTab('dashboard')">→ الرئيسية</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">اضغط على الشقة لفتح بياناتها وتعديلها.</div>
+      <div class="units-toolbar">
+        <input type="search" id="unitSearchInput" class="search-box" placeholder="🔎 ابحث باسم أو رقم شقة أو تليفون" oninput="renderUnitsCards()" />
+        <div class="filter-tabs">
+          <button id="fAll" class="f-btn active" onclick="setUnitFilter('all');renderUnitsCards()">الكل</button>
+          <button id="fPaid" class="f-btn" onclick="setUnitFilter('paid');renderUnitsCards()">مسدد</button>
+          <button id="fArrears" class="f-btn" onclick="setUnitFilter('arrears');renderUnitsCards()">متأخر</button>
+        </div>
+      </div>
+      <div id="unitsCardsContainer"></div>
+      <details><summary style="cursor:pointer;font-weight:800;padding:10px 0;">عرض كجدول للتعديل السريع</summary>
+        <div class="table-wrap"><table id="unitsTable"></table></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- Full-screen Unit Detail View -->
+  <section id="unit_detail" class="tab">
+    <div class="detail-header">
+      <button class="btn btn-primary" onclick="openUnitsList()">→ رجوع للشقق</button>
+      <div style="font-weight:900;font-size:16px;" id="unitDetailTitle">بيانات الشقة</div>
+      <button class="btn btn-success" id="unitDetailWaBtn" onclick="">💬 واتساب</button>
+    </div>
+    <div id="unitDetailBody"></div>
+  </section>
+
+  <section id="contacts" class="tab">
+    <div class="card">
+      <h2>📞 أرقام وخدمات تهمك <span style="font-size:12px;color:var(--muted);font-weight:400;">(فني / كهربائي / سباك — قابلة للتعديل)</span></h2>
+      <div class="form-grid" style="margin-bottom:12px;">
+        <label class="fld">الخدمة / التخصص<input type="text" id="srvRole" placeholder="مثال: كهربائي / فني مصاعد" /></label>
+        <label class="fld">الاسم<input type="text" id="srvName" placeholder="اسم الفني" /></label>
+        <label class="fld">رقم الهاتف<input type="text" id="srvPhone" placeholder="01xxxxxxxxx" /></label>
+        <button type="button" class="btn btn-primary" onclick="addServiceContact()">إضافة رقم</button>
+      </div>
+      <div class="table-wrap"><table id="servicesTable"></table></div>
+    </div>
+  </section>
+
+<section id="more" class="tab"><div class="quick-grid">
+  <button class="q-tile" onclick="goTab('expenses')"><span class="icon-3d ic-blue">📕</span><span>المصروفات</span></button>
+  <button class="q-tile" onclick="goTab('collection2026')"><span class="icon-3d ic-blue">📊</span><span>تقرير 2026</span></button>
+  <button class="q-tile" onclick="goTab('collection2027')"><span class="icon-3d ic-blue">📆</span><span>تقرير 2027</span></button>
+  <button class="q-tile" onclick="goTab('print_receipt')"><span class="icon-3d ic-blue">🖨️</span><span>طباعة إيصال</span></button>
+  <button class="q-tile" onclick="goTab('contacts')"><span class="icon-3d ic-blue">📞</span><span>أرقام تهمك</span></button>
+  <button class="q-tile" onclick="openWaGroupModal()"><span class="icon-3d ic-blue">💬</span><span>جروب واتساب</span></button>
+  <button class="q-tile" onclick="exportBackup()"><span class="icon-3d ic-blue">💾</span><span>نسخ احتياطي</span></button>
+  <button class="q-tile" onclick="document.getElementById('importFile').click()"><span class="icon-3d ic-blue">📂</span><span>استعادة نسخة</span></button>
+  <button class="q-tile" onclick="clearAllMoney()"><span class="icon-3d ic-blue">🗑️</span><span>تصفير الفلوس</span></button>
+</div></section>
+
+
+  <!-- Settings Tab -->
+  <section id="settings" class="tab">
+    <div class="card">
+      <h2>⚙️ إعدادات العقار الأساسية
+        <button class="btn btn-outline" onclick="goTab('dashboard')">→ الرئيسية</button>
+      </h2>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">عدّل اسم العقار، عدد الأدوار، وعدد الشقق ثم اضغط «تطبيق وإنشاء الشقق» لبناء جدول الشقق تلقائياً.</div>
+      <form class="form-grid" onsubmit="saveBuildingSettings(event)">
+        <label class="fld">اسم العقار / العمارة
+          <input type="text" id="setBuildingName" placeholder="مثال: عمارة 621" required />
+        </label>
+        <label class="fld">اسم أمين الصندوق / المسؤول
+          <input type="text" id="setOwnerName" placeholder="مثال: محمد أحمد" />
+        </label>
+        <label class="fld">عدد الأدوار (بدون الأرضي)
+          <input type="number" id="setFloorsCount" min="0" max="50" value="4" required />
+        </label>
+        <label class="fld">عدد الشقق في الدور
+          <input type="number" id="setAptsPerFloor" min="1" max="20" value="4" required />
+        </label>
+        <label class="fld">يوجد دور أرضي؟
+          <select id="setHasGround">
+            <option value="yes">نعم (يبدأ من الدور 0)</option>
+            <option value="no">لا (يبدأ من الدور 1)</option>
+          </select>
+        </label>
+        <label class="fld">الشهرية الافتراضية (ج.م)
+          <input type="number" id="setDefaultFee" min="0" step="10" value="0" />
+        </label>
+        <label class="fld">سنة البداية
+          <input type="number" id="setBaseYear" min="2020" max="2040" value="2026" />
+        </label>
+        <label class="fld">يوم الاستحقاق الشهري
+          <input type="number" id="setDueDay" min="1" max="28" value="10" />
+        </label>
+        <button type="submit" class="btn btn-primary">💾 حفظ وتوليد الشقق</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>➕ إضافة شقة يدوياً</h2>
+      <form class="form-grid" onsubmit="addSingleUnit(event)">
+        <label class="fld">رقم الشقة
+          <input type="text" id="addAptNo" placeholder="مثال: 101" required />
+        </label>
+        <label class="fld">الدور
+          <input type="number" id="addAptFloor" min="0" max="50" value="1" required />
+        </label>
+        <label class="fld">اسم الساكن (اختياري)
+          <input type="text" id="addAptName" placeholder="غير مسجل" />
+        </label>
+        <label class="fld">الشهرية (ج.م)
+          <input type="number" id="addAptFee" min="0" step="10" value="0" />
+        </label>
+        <button type="submit" class="btn btn-success">إضافة الشقة</button>
+      </form>
+    </div>
+
+    <div class="card" style="border:1px solid #FECACA;background:#FEF2F2;">
+      <h2 style="color:#991B1B;">🗑️ تفريغ البيانات بالكامل</h2>
+      <div style="font-size:13px;color:#7F1D1D;margin-bottom:10px;">يمسح كل الشقق، الوصولات، المصروفات، وأرقام الخدمات للبدء من الصفر كقالب فارغ تماماً.</div>
+      <button type="button" class="btn btn-danger" onclick="resetAllDataEmpty()">تفريغ جميع البيانات</button>
+    </div>
+  </section>
+</main>
+<nav class="bottom-nav no-print">
+  <button class="b-item active" data-tab="dashboard" onclick="showTab('dashboard', this)"><span class="bi">🏠</span><span>الرئيسية</span></button>
+  <button class="b-item" data-tab="receipts" onclick="showTab('receipts', this)"><span class="bi">💰</span><span>التحصيل</span></button>
+  <button class="b-item" data-tab="arrears" onclick="showTab('arrears', this)"><span class="bi">⚠️</span><span>المتأخرات</span></button>
+  <button class="b-item" data-tab="units" onclick="showTab('units', this)"><span class="bi">🏢</span><span>الشقق</span></button>
+  <button class="b-item" data-tab="more" onclick="showTab('more', this)"><span class="bi">☰</span><span>المزيد</span></button>
+</nav>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const STORAGE_KEY = 'building_manager_template_v1';
+const DEFAULT_DATA = {
+  "buildingName": "اسم العقار",
+  "ownerName": "أمين الصندوق",
+  "floorsCount": 4,
+  "aptsPerFloor": 4,
+  "hasGroundFloor": true,
+  "defaultFee": 0,
+  "baseYear": 2026,
+  "dueDay": 10,
+  "openingBalance": 0,
+  "units": [],
+  "receipts": [],
+  "expenses": [],
+  "services": [],
+  "waGroupMembers": [],
+  "waGroupLink": "",
+  "lastReminded": {}
+};
+const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) return JSON.parse(saved);
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
+  catch (e) { alert('⚠️ مساحة التخزين امتلأت والبيانات لم تُحفظ. خذ نسخة احتياطية الآن واحذف بعض الصور.'); return false; }
+}
+
+function localDay() {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2600);
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn, .b-item').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.b-item[data-tab="' + id + '"]').forEach(el => el.classList.add('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  document.body.classList.toggle('inner', id !== 'dashboard');
+  window.scrollTo(0, 0);
+  renderAll();
+}
+
+function goTab(id) {
+  const btn = Array.from(document.querySelectorAll('.nav-btn')).find(b => b.getAttribute('onclick').includes("'" + id + "'"));
+  showTab(id, btn);
+}
+
+function printSection(id) {
+  const sec = document.getElementById(id);
+  if (!sec) return;
+  const title = id === 'arrears' ? 'كشف المتأخرات' : (id === 'print_receipt' ? 'إيصال سداد' : 'تقرير التحصيل');
+  const clone = sec.cloneNode(true);
+  clone.querySelectorAll('.no-print, button, input, select').forEach(el => el.remove());
+  const w = window.open('', '_blank');
+  if (w) {
+    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${title}</title>
+      <style>body{font-family:Tahoma,Arial,sans-serif;padding:18px;color:#111}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #ccc;padding:6px;text-align:center}th{background:#0F4C5C;color:#fff}h2{margin-bottom:10px}</style>
+      </head><body>${clone.innerHTML}<script>setTimeout(()=>window.print(),250);<\/script></body></html>`);
+    w.document.close();
+  } else {
+    window.print();
+  }
+}
+
+function fmt(n) {
+  return Number(n || 0).toLocaleString('ar-EG') + ' ج.م';
+}
+
+
+let currentRecPhotoData = '';
+function getDueDay() {
+  return Math.min(28, Math.max(1, Number(state.dueDay || 10)));
+}
+function updateDueDay(val) {
+  state.dueDay = Math.min(28, Math.max(1, Number(val || 10)));
+  saveState();
+  renderAll();
+  showToast('تم ضبط يوم الاستحقاق الشهري إلى يوم ' + state.dueDay + ' ✅');
+}
+let currentExpPhotoData = '';
+function handleExpPhoto(e) {
+  currentExpPhotoData = '';
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    const k = Math.min(1, 640 / img.width);
+    c.width = img.width * k; c.height = img.height * k;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    currentExpPhotoData = c.toDataURL('image/jpeg', 0.6);
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(file);
+}
+function handlePhotoPreview(e, targetId) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) { currentRecPhotoData = ''; document.getElementById(targetId).innerHTML = ''; return; }
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const maxW = 640;
+      const scale = Math.min(1, maxW / img.width);
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      currentRecPhotoData = canvas.toDataURL('image/jpeg', 0.72);
+      document.getElementById(targetId).innerHTML = '<img src="' + currentRecPhotoData + '" style="max-width:160px;border-radius:12px;box-shadow:var(--shadow-out);" />';
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function syncRecStartMonthFromUnit() {
+  const apt = document.getElementById('recApt').value;
+  const u = getUnit(apt);
+  const sel = document.getElementById('recStartMonth');
+  if (sel) sel.value = String(u.startMonthIdx || 0);
+}
+function updateUnitName(apt, val) {
+  const u = state.units.find(x => String(x.apt) === String(apt));
+  if (!u) return;
+  u.name = (val || '').trim() || u.name;
+  saveState();
+  initFormDefaults();
+  renderAll();
+  showToast('تم تحديث اسم ساكن شقة ' + apt + ' ✅');
+}
+function updateUnitPhone(apt, val) {
+  const u = state.units.find(x => String(x.apt) === String(apt));
+  if (!u) return;
+  u.phone = (val || '').trim();
+  saveState();
+  showToast('تم تحديث هاتف شقة ' + apt + ' ✅');
+}
+function shareReportText(year) {
+  const ddEl = document.getElementById('dueDayInput'); if (ddEl) ddEl.value = getDueDay();
+  const s = getSummary();
+  const lines = s.rows.filter(r => r.fee > 0).map(r => `• شقة ${r.apt} (${r.name}): مسدد ${fmt(r.paid2026)} | متبقي ${fmt(r.arrears)}`);
+  const text = `📊 تقرير تحصيل ${state.buildingName} (${year})
+` + lines.join('\n');
+  if (navigator.share) navigator.share({ title: 'تقرير التحصيل', text }).catch(() => {});
+  else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+}
+
+function getUnit(apt) {
+  return state.units.find(u => String(u.apt) === String(apt)) || { apt, name: '-', floor: '-', fee: 0 };
+}
+
+function clearAllMoney() {
+  if (!confirm('هل تريد مسح كل الوصولات والمصروفات وتصفير الفلوس مع الاحتفاظ ببيانات الشقق الحالية؟')) return;
+  if (!confirm('تأكيد أخير: المسح لا يمكن التراجع عنه. هل أخذت نسخة احتياطية؟')) return;
+  state.receipts = [];
+  state.expenses = [];
+  state.openingBalance = 0;
+  saveState();
+  initFormDefaults();
+  renderAll();
+  showToast('تم تصفير جميع الفلوس بنجاح ✅');
+}
+
+function updateUnitFee(apt, val) {
+  const u = state.units.find(x => String(x.apt) === String(apt));
+  if (!u) return;
+  u.fee = Math.max(0, Number(val || 0));
+  saveState();
+  initFormDefaults();
+  renderAll();
+  showToast(`تم تحديث شهرية شقة ${apt} إلى ${u.fee} ج.م ✅`);
+}
+
+function updateUnitStatus(apt, val) {
+  const u = state.units.find(x => String(x.apt) === String(apt));
+  if (!u) return;
+  u.status = val;
+  saveState();
+  showToast(`تم تحديث حالة شقة ${apt} ✅`);
+}
+
+function updateUnitStartMonth(apt, val) {
+  const u = state.units.find(x => String(x.apt) === String(apt));
+  if (!u) return;
+  const idx = Math.min(11, Math.max(0, Number(val || 0)));
+  u.startMonthIdx = idx;
+  saveState();
+  initFormDefaults();
+  renderAll();
+  showToast(`تم ضبط بداية شهرية شقة ${apt} من ${MONTHS[idx]} 2026 ✅`);
+}
+
+function calcWaterfall(fee, totalPaid, startMonthIdx = 0) {
+  const startIdx = Math.min(11, Math.max(0, Number(startMonthIdx || 0)));
+  let rem = totalPaid;
+  const m2026 = Array(12).fill(0);
+  const m2027 = Array(12).fill(0);
+
+  // Months due are counted continuously from the base year, across years
+  const now = new Date();
+  const baseYear = Number(state.baseYear || 2026);
+  const cutoffIdx = (now.getFullYear() - baseYear) * 12 + now.getMonth() - (now.getDate() >= getDueDay() ? 0 : 1);
+  const dueMonthsCount = (fee > 0 && cutoffIdx >= startIdx) ? (cutoffIdx - startIdx + 1) : 0;
+  const dueToDate = fee * dueMonthsCount;
+  const dueMonths2026 = fee > 0 ? (12 - startIdx) : 0;
+  const due2026 = fee * dueMonths2026;
+
+  if (fee > 0) {
+    for (let i = startIdx; i < 12; i++) {
+      const pay = Math.min(fee, rem);
+      m2026[i] = pay;
+      rem -= pay;
+    }
+    for (let i = 0; i < 12; i++) {
+      const pay = Math.min(fee, rem);
+      m2027[i] = pay;
+      rem -= pay;
+    }
+  }
+  const paid2026 = m2026.reduce((a,b) => a+b, 0);
+  const paidToDate = Math.min(totalPaid, dueToDate);
+  const arrears = Math.max(0, dueToDate - totalPaid);
+  const rollover2027 = fee > 0 ? Math.max(0, totalPaid - paid2026) : 0;
+  const rollover2028 = fee > 0 ? Math.max(0, rem) : 0;
+
+  let status = 'معفى';
+  if (fee > 0) {
+    if (arrears === 0) status = 'مسدد حتى تاريخه';
+    else if (paidToDate > 0) status = 'مسدد جزئياً';
+    else status = 'متأخر';
+  }
+  return { startMonthIdx: startIdx, dueMonths2026, dueMonthsCount, dueToDate, paidToDate, m2026, paid2026, due2026, arrears, rollover2027, m2027, rollover2028, status };
+}
+
+function describeCoveredMonths(fee, amount, startPaidBefore = 0, startMonthIdx = 0) {
+  if (fee <= 0) return { label: 'شقة معفاة من الدفع', pills: [] };
+  if (amount <= 0) return { label: 'أدخل المبلغ لتوضيح الشهور المغطاة', pills: [] };
+  const baseIdx = Math.min(11, Math.max(0, Number(startMonthIdx || 0)));
+  let rem = amount;
+  let currPaid = startPaidBefore;
+  const pills = [];
+  let guard = 0;
+  while (rem > 0 && guard < 60) {
+    const offsetIdx = Math.floor(currPaid / fee);
+    const totalMonthIdx = baseIdx + offsetIdx;
+    const year = 2026 + Math.floor(totalMonthIdx / 12);
+    const mName = MONTHS[totalMonthIdx % 12];
+    const usedInMonth = currPaid % fee;
+    const needed = fee - usedInMonth;
+    const take = Math.min(rem, needed);
+    const tag = take < fee ? `${mName} ${year} (${take}/${fee})` : `${mName} ${year}`;
+    pills.push(tag);
+    rem -= take;
+    currPaid += take;
+    guard++;
+  }
+  const countStr = (amount / fee).toFixed(1).replace(/\.0$/, '');
+  return { label: `المبلغ يغطي ${countStr} شهر (يبدأ من ${MONTHS[baseIdx]} 2026):`, pills };
+}
+
+function getSummary() {
+  const paidByApt = {};
+  state.receipts.forEach(r => {
+    paidByApt[r.apt] = (paidByApt[r.apt] || 0) + Number(r.amount || 0);
+  });
+  let totalCollected = 0, totalArrears = 0, paidUnits = 0, arrearsUnits = 0, activeUnits = 0;
+  const rows = state.units.map(u => {
+    const paid = paidByApt[u.apt] || 0;
+    totalCollected += paid;
+    const wf = calcWaterfall(u.fee, paid, u.startMonthIdx || 0);
+    if (u.fee > 0) {
+      activeUnits++;
+      totalArrears += wf.arrears;
+      if (wf.arrears === 0) paidUnits++;
+      else arrearsUnits++;
+    }
+    return { ...u, totalPaid: paid, ...wf };
+  });
+  const totalExpenses = state.expenses.reduce((a,b) => a + Number(b.amount || 0), 0);
+  const balance = (state.openingBalance || 0) + totalCollected - totalExpenses;
+  return { rows, totalCollected, totalExpenses, balance, totalArrears, paidUnits, arrearsUnits, activeUnits };
+}
+
+function previewAptInfo() {
+  const apt = document.getElementById('recApt').value;
+  const amt = Number(document.getElementById('recAmount').value || 0);
+  const u = getUnit(apt);
+  const prevPaid = state.receipts
+    .filter(r => String(r.apt) === String(apt))
+    .reduce((a,b) => a + Number(b.amount || 0), 0);
+  const smVal = Number((document.getElementById('recStartMonth')||{}).value ?? (u.startMonthIdx || 0));
+  const cov = describeCoveredMonths(u.fee, amt, prevPaid, smVal);
+  let pillsHtml = cov.pills.length
+    ? `<div class="month-pills">${cov.pills.map(p => `<span class="m-pill">${p}</span>`).join('')}</div>`
+    : '';
+  document.getElementById('aptPreview').innerHTML =
+    `<div><b>الساكن:</b> ${u.name} | <b>الدور:</b> ${u.floor} | <b>الشهرية:</b> ${u.fee > 0 ? u.fee + ' ج.م' : 'معفى'} | <b>المدفوع سابقاً:</b> ${fmt(prevPaid)}</div>
+     <div style="margin-top:6px;">${cov.label}</div>${pillsHtml}`;
+}
+
+function addReceipt(e) {
+  e.preventDefault();
+  const no = document.getElementById('recNo').value.trim();
+  const date = document.getElementById('recDate').value;
+  const apt = document.getElementById('recApt').value;
+  const amount = Number(document.getElementById('recAmount').value || 0);
+  const method = document.getElementById('recMethod').value;
+  const notes = document.getElementById('recNotes').value.trim();
+  const u = getUnit(apt);
+  const prevPaid = state.receipts
+    .filter(r => String(r.apt) === String(apt))
+    .reduce((a,b) => a + Number(b.amount || 0), 0);
+  const cov = describeCoveredMonths(u.fee, amount, prevPaid, u.startMonthIdx || 0);
+  state.receipts.unshift({ no, date, apt, amount, method, notes, monthsList: cov.pills, photo: currentRecPhotoData || '' });
+  state.lastRecNo = Math.max(Number(state.lastRecNo || 0), parseInt(no, 10) || 0);
+  currentRecPhotoData = '';
+  const pp = document.getElementById('recPhotoPreview'); if (pp) pp.innerHTML = '';
+  saveState();
+  e.target.reset();
+  initFormDefaults();
+  renderAll();
+  showToast('تم حفظ وصل التوريد وتقسيمه على الشهور تلقائياً ✅');
+}
+
+function deleteReceipt(idx) {
+  if (!confirm('حذف هذا الوصل؟')) return;
+  state.receipts.splice(idx, 1);
+  saveState();
+  renderAll();
+  showToast('تم الحذف');
+}
+
+function addExpense(e) {
+  e.preventDefault();
+  state.expenses.unshift({
+    date: document.getElementById('expDate').value,
+    no: 'EXP-' + (state.expenses.length + 1),
+    category: document.getElementById('expCat').value.trim(),
+    details: document.getElementById('expDet').value.trim(),
+    amount: Number(document.getElementById('expAmt').value || 0),
+    method: document.getElementById('expMethod').value,
+    notes: '',
+    photo: currentExpPhotoData
+  });
+  currentExpPhotoData = '';
+  saveState();
+  e.target.reset();
+  document.getElementById('expDate').value = localDay();
+  renderAll();
+  showToast('تم إضافة المصروف ✅');
+}
+
+function deleteExpense(idx) {
+  if (!confirm('حذف هذا المصروف؟')) return;
+  state.expenses.splice(idx, 1);
+  saveState();
+  renderAll();
+}
+
+function exportBackup() {
+  const nowStr = localDay();
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'building_backup_v3_' + nowStr + '.json';
+  a.click();
+  try { localStorage.setItem('building_manager_last_backup_v3', nowStr); } catch(e) {}
+  updateBackupStatus();
+  showToast('تم تحميل ملف النسخة الاحتياطية ✅');
+}
+
+function updateBackupStatus() {
+  const el = document.getElementById('backupStatusText');
+  if (!el) return;
+  let last = null;
+  try { last = localStorage.getItem('building_manager_last_backup_v3'); } catch(e) {}
+  el.textContent = last
+    ? '🟢 أوفلاين 100% — آخر نسخة احتياطية: ' + last
+    : '🟢 أوفلاين 100% — لم تأخذ نسخة احتياطية بعد';
+}
+
+function importBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!data || !Array.isArray(data.units) || !Array.isArray(data.receipts) || !Array.isArray(data.expenses)) return alert('ملف غير صالح');
+      if (!confirm('سيتم استبدال البيانات الحالية ببيانات الملف. متابعة؟')) return;
+      state = data;
+      saveState();
+      initFormDefaults();
+      renderAll();
+      showToast('تم استعادة النسخة الاحتياطية ✅');
+    } catch(err) {
+      alert('ملف غير صالح');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function initFormDefaults() {
+  const nextNo = Math.max(1000, Number(state.lastRecNo || 0), ...state.receipts.map(r => parseInt(r.no, 10) || 0)) + 1;
+  document.getElementById('recNo').value = nextNo;
+  document.getElementById('recDate').value = localDay();
+  document.getElementById('expDate').value = localDay();
+  const aptSel = document.getElementById('recApt');
+  const prevApt = aptSel.value;
+  aptSel.innerHTML = state.units.map(u =>
+    `<option value="${u.apt}">شقة ${u.apt} - ${u.name} (${u.fee > 0 ? u.fee + ' ج.م' : 'معفى'})</option>`
+  ).join('');
+  if (prevApt) aptSel.value = prevApt;
+  previewAptInfo();
+}
+
+function shareMonthlyReport() {
+  const now = new Date();
+  const prefix = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  const inMonth = l => l.filter(x => String(x.date || '').startsWith(prefix));
+  const total = l => l.reduce((a, x) => a + Number(x.amount || 0), 0);
+  const s = getSummary();
+  const exps = inMonth(state.expenses);
+  const text = `📊 تقرير ${MONTHS[now.getMonth()]} ${now.getFullYear()} — ${state.buildingName}
+
+💰 المحصل هذا الشهر: ${fmt(total(inMonth(state.receipts)))}
+📕 مصروفات الشهر: ${fmt(total(exps))}
+${exps.map(x => `  • ${x.category}: ${fmt(x.amount)}`).join('\n')}
+🏦 رصيد الصندوق الحالي: ${fmt(s.balance)}
+⚠️ شقق متأخرة: ${s.arrearsUnits} بإجمالي ${fmt(s.totalArrears)}`;
+  if (navigator.share) navigator.share({ title: 'تقرير الشهر', text }).catch(() => {});
+  else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+}
+
+function openWhatsAppUrl(url) {
+  // فتح واتساب في نافذة/مهمة خارجية حتى يعود زر الرجوع مباشرةً إلى التطبيق
+  const a = document.createElement('a');
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function getReceiptShareTextByIndex(i) {
+  const r = state.receipts[i];
+  if (!r) return '';
+  const u = getUnit(r.apt);
+  const ddEl = document.getElementById('dueDayInput'); if (ddEl) ddEl.value = getDueDay();
+  const s = getSummary();
+  const ur = s.rows.find(x => String(x.apt) === String(r.apt)) || { paid2026: 0, arrears: 0, rollover2027: 0 };
+  const mText = (r.monthsList && r.monthsList.length) ? r.monthsList.join('، ') : '-';
+  return `🧾 وصل توريد — ${state.buildingName}
+رقم الوصل: ${r.no}
+التاريخ: ${r.date}
+الشقة: ${u.apt} (الدور ${u.floor})
+الساكن: ${u.name}
+المبلغ المدفوع: ${fmt(r.amount)}
+طريقة الدفع: ${r.method}
+الشهور المغطاة: ${mText}
+إجمالي المسدد في 2026: ${fmt(ur.paid2026)}
+المتبقي / المتأخرات: ${fmt(ur.arrears)}
+المرحل لعام 2027: ${fmt(ur.rollover2027)}`;
+}
+
+function sendReceiptWhatsAppDirect(i) {
+  const r = state.receipts[i];
+  if (!r) return showToast('لا يوجد إيصال للمشاركة');
+  const u = getUnit(r.apt);
+  const phone = normalizeEgyptPhone(u.phone);
+  if (!phone) {
+    showToast('لا يوجد رقم واتساب مسجل لشقة ' + r.apt);
+    return;
+  }
+  const text = getReceiptShareTextByIndex(i);
+  showToast('جاري فتح واتساب لـ ' + u.name);
+  openWhatsAppUrl('https://wa.me/' + phone + '?text=' + encodeURIComponent(text));
+}
+
+function waBtnFor(i) {
+  return `<button type="button" class="wa-mini" onclick="sendReceiptWhatsAppDirect(${i})" title="إرسال الإيصال مباشرة عبر واتساب">💬</button>`;
+}
+
+function drawReceipt(r) {
+  const u = getUnit(r.apt);
+  const ur = getSummary().rows.find(x => String(x.apt) === String(r.apt)) || { paid2026: 0, arrears: 0, rollover2027: 0 };
+  const W = 1080, pills = (r.monthsList && r.monthsList.length) ? r.monthsList : ['-'];
+  const pillRows = Math.ceil(pills.length / 3), monthsH = 110 + pillRows * 92;
+  const notesH = r.notes ? 90 : 0;
+  const H = 640 + 250 + monthsH + 30 + 200 + notesH + 240;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.direction = 'rtl'; g.textBaseline = 'middle';
+  const text = (t, x, y, size, color, align = 'right', weight = 400, max) => { g.font = `${weight} ${size}px system-ui, Tahoma, Arial, sans-serif`; g.fillStyle = color; g.textAlign = align; g.fillText(String(t), x, y, max); };
+  const box = (x, y, w, h, rad, fill) => { g.fillStyle = fill; g.beginPath(); g.moveTo(x + rad, y); g.arcTo(x + w, y, x + w, y + h, rad); g.arcTo(x + w, y + h, x, y + h, rad); g.arcTo(x, y + h, x, y, rad); g.arcTo(x, y, x + w, y, rad); g.fill(); };
+
+  g.fillStyle = '#EDF3F4'; g.fillRect(0, 0, W, H);
+  const grad = g.createLinearGradient(W, 0, 0, 470); grad.addColorStop(0, '#16808F'); grad.addColorStop(1, '#082F3A');
+  box(0, -60, W, 530, 60, grad);
+  g.fillStyle = 'rgba(255,255,255,0.07)';
+  [[60, 40, 210], [1040, 420, 150]].forEach(([x, y, rad]) => { g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill(); });
+  text(state.buildingName, W - 60, 90, 48, '#fff', 'right', 800, 700);
+  text('إيصال سداد · ' + (state.buildingName || 'اسم العقار'), W - 60, 155, 32, '#BFE0E4');
+  box(60, 65, 210, 70, 35, 'rgba(255,255,255,0.16)');
+  text('وصل ' + r.no, 165, 101, 34, '#fff', 'center', 700, 190);
+  text('المبلغ المدفوع', W / 2, 250, 34, '#BFE0E4', 'center');
+  text(fmt(r.amount), W / 2, 340, 104, '#fff', 'center', 800, W - 160);
+  box(W / 2 - 130, 428, 260, 4, 2, '#FFC24B');
+
+  let y = 510;
+  box(50, y, W - 100, 330, 40, '#fff');
+  text(u.name, W - 100, y + 70, 48, '#0B2B33', 'right', 800, W - 200);
+  text(`شقة ${u.apt}  ·  الدور ${u.floor}`, W - 100, y + 135, 32, '#64808A');
+  g.fillStyle = '#E6EEF0'; g.fillRect(100, y + 180, W - 200, 2);
+  [['التاريخ', r.date], ['طريقة الدفع', r.method], ['الشهرية', fmt(u.fee)]].forEach(([l, v], i) => {
+    const x = W - 100 - i * 310;
+    text(l, x, y + 225, 28, '#8AA0A8');
+    text(v, x, y + 278, 34, '#0B2B33', 'right', 700, 280);
+  });
+
+  y += 360;
+  box(50, y, W - 100, monthsH, 40, '#fff');
+  text('الشهور المغطاة', W - 100, y + 62, 36, '#0B2B33', 'right', 800);
+  pills.forEach((m, i) => {
+    const w = 280, x = W - 90 - w - (i % 3) * (w + 30), py = y + 110 + Math.floor(i / 3) * 92;
+    box(x, py, w, 70, 35, '#E2F2F3');
+    text(m, x + w / 2, py + 37, 30, '#0F5E6B', 'center', 700, w - 20);
+  });
+
+  y += monthsH + 30;
+  const late = ur.arrears > 0;
+  [['المسدد في 2026', fmt(ur.paid2026), '#0F6E7C'], ['المتأخرات', fmt(ur.arrears), late ? '#DC2626' : '#16A34A'], ['مرحل 2027', fmt(ur.rollover2027), '#D97706']].forEach(([l, v, col], i) => {
+    const w = 306, x = W - 50 - w - i * (w + 31);
+    box(x, y, w, 170, 32, '#fff');
+    box(x + w / 2 - 40, y, 80, 8, 4, col);
+    text(l, x + w / 2, y + 60, 28, '#64808A', 'center');
+    text(v, x + w / 2, y + 118, 42, col, 'center', 800, w - 24);
+  });
+  y += 200;
+  if (r.notes) { text('ملاحظات: ' + r.notes, W - 70, y + 35, 30, '#64808A', 'right', 400, W - 140); y += notesH; }
+
+  box(W / 2 - 230, y + 10, 460, 74, 37, late ? '#FEF3C7' : '#DCFCE7');
+  text(late ? '✓ تم الاستلام — يوجد متبقي' : '✓ مسدد حتى تاريخه', W / 2, y + 49, 32, late ? '#B45309' : '#15803D', 'center', 700, 430);
+  text('توقيع أمين الصندوق', W - 80, y + 150, 28, '#8AA0A8');
+  text('توقيع الساكن', 80, y + 150, 28, '#8AA0A8', 'left');
+  g.fillStyle = '#B7C9CD'; g.fillRect(W - 380, y + 210, 300, 2); g.fillRect(80, y + 210, 300, 2);
+  return c;
+}
+
+function shareReceiptImage(i) {
+  const r = state.receipts[i];
+  if (!r) return showToast('لا يوجد إيصال للمشاركة');
+  const u = getUnit(r.apt);
+  const bytes = atob(drawReceipt(r).toDataURL('image/png').split(',')[1]);
+  const arr = new Uint8Array(bytes.length);
+  for (let k = 0; k < bytes.length; k++) arr[k] = bytes.charCodeAt(k);
+  const file = new File([arr], 'receipt-' + String(r.no).replace(/[^0-9A-Za-z-]/g, '') + '.png', { type: 'image/png' });
+  const phone = normalizeEgyptPhone(u.phone);
+  if (phone && navigator.clipboard) navigator.clipboard.writeText('+' + phone).catch(() => {});
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    showToast(phone ? 'اختار واتساب — رقم الساكن اتنسخ' : 'اختار واتساب — الساكن ملوش رقم مسجل');
+    navigator.share({ files: [file] }).catch(() => {});
+  } else {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+    showToast('تم تنزيل صورة الوصل — ارفقها في الواتساب');
+  }
+}
+
+function getCurrentReceiptShareText() {
+  const idx = Number(document.getElementById('pickReceipt').value || 0);
+  const r = state.receipts[idx];
+  if (!r) return '';
+  const u = getUnit(r.apt);
+  const ddEl = document.getElementById('dueDayInput'); if (ddEl) ddEl.value = getDueDay();
+  const s = getSummary();
+  const ur = s.rows.find(x => String(x.apt) === String(r.apt)) || { paid2026: 0, arrears: 0, rollover2027: 0 };
+  const mText = (r.monthsList && r.monthsList.length) ? r.monthsList.join('، ') : '-';
+  return `🧾 وصل توريد — ${state.buildingName}
+رقم الوصل: ${r.no}
+التاريخ: ${r.date}
+الشقة: ${u.apt} (الدور ${u.floor})
+الساكن: ${u.name}
+المبلغ المدفوع: ${fmt(r.amount)}
+طريقة الدفع: ${r.method}
+الشهور المغطاة: ${mText}
+إجمالي المسدد في 2026: ${fmt(ur.paid2026)}
+المتبقي / المتأخرات: ${fmt(ur.arrears)}
+المرحل لعام 2027: ${fmt(ur.rollover2027)}`;
+}
+
+function shareReceiptText() {
+  const text = getCurrentReceiptShareText();
+  if (!text) return showToast('لا يوجد إيصال للمشاركة');
+  if (navigator.share) {
+    navigator.share({ title: 'إيصال سداد', text }).catch(() => {});
+  } else {
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  }
+}
+
+function shareArrearsText() {
+  const ddEl = document.getElementById('dueDayInput'); if (ddEl) ddEl.value = getDueDay();
+  const s = getSummary();
+  const arrRows = s.rows.filter(r => r.fee > 0 && r.arrears > 0);
+  if (!arrRows.length) return showToast('لا توجد متأخرات حالياً');
+  const lines = arrRows.map(r => `• شقة ${r.apt} (${r.name}): ${fmt(r.arrears)}`).join('\n');
+  const text = `⚠️ كشف متأخرات ${state.buildingName}\n${lines}\n\nإجمالي المتأخرات: ${fmt(s.totalArrears)}`;
+  if (navigator.share) {
+    navigator.share({ title: 'كشف المتأخرات', text }).catch(() => {});
+  } else {
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  }
+}
+
+function renderReceiptCard() {
+  const idx = Number(document.getElementById('pickReceipt').value || 0);
+  const r = state.receipts[idx];
+  const box = document.getElementById('receiptCardContainer');
+  if (!r) {
+    box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">لا توجد وصولات توريد مسجلة بعد. أضف أول وصل من تبويب «وصل توريد / الإيصالات».</div>';
+    return;
+  }
+  const u = getUnit(r.apt);
+  const months = u.fee > 0 ? (r.amount / u.fee).toFixed(1).replace(/\.0$/, '') : 0;
+  const ddEl = document.getElementById('dueDayInput'); if (ddEl) ddEl.value = getDueDay();
+  const s = getSummary();
+  const ur = s.rows.find(x => String(x.apt) === String(r.apt)) || { paid2026: 0, arrears: 0, rollover2027: 0 };
+  const mPills = (r.monthsList && r.monthsList.length)
+    ? r.monthsList.map(p => `<span class="m-pill">${p}</span>`).join(' ')
+    : '-';
+  box.innerHTML = `
+    <div class="receipt-box">
+      <div class="receipt-head">
+        <h3>${state.buildingName}</h3>
+        <div>وصل توريد نقدية / إيصال سداد</div>
+      </div>
+      <div class="receipt-body">
+        <div class="r-row"><span>رقم الوصل</span><strong>${r.no}</strong></div>
+        <div class="r-row"><span>التاريخ</span><strong>${r.date}</strong></div>
+        <div class="r-row"><span>رقم الشقة / الدور</span><strong>${u.apt} (الدور ${u.floor})</strong></div>
+        <div class="r-row"><span>اسم المالك / الساكن</span><strong>${u.name} ${waBtnFor(idx)}</strong></div>
+        <div class="r-row"><span>الشهرية المعتمدة</span><strong>${fmt(u.fee)}</strong></div>
+        <div class="r-row"><span>طريقة الدفع</span><strong>${r.method}</strong></div>
+        <div class="r-row"><span>المبلغ المدفوع</span><strong>${fmt(r.amount)}</strong></div>
+        <div class="r-row"><span>عدد الشهور</span><strong>${months} شهر</strong></div>
+        <div class="r-months"><b>الشهور المغطاة بهذا الوصل:</b><div class="month-pills">${mPills}</div></div>
+        <div class="r-row"><span>إجمالي المسدد في 2026</span><strong>${fmt(ur.paid2026)}</strong></div>
+        <div class="r-row"><span>المتبقي / المتأخرات</span><strong>${fmt(ur.arrears)}</strong></div>
+        <div class="r-row"><span>المرحل لعام 2027</span><strong>${fmt(ur.rollover2027)}</strong></div>
+        <div class="r-row"><span>ملاحظات</span><strong>${r.notes || '-'}</strong></div>${r.photo ? '<div style="text-align:center;margin-top:10px;"><img src="' + r.photo + '" style="max-width:240px;border-radius:12px;" /></div>' : ''}
+        <div class="r-sign">
+          <span>توقيع المستلم / أمين الصندوق</span>
+          <span>توقيع الساكن</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+
+let periodMode = 'monthly';
+function setPeriodMode(mode) {
+  periodMode = mode;
+  document.getElementById('segMonthly').classList.toggle('active', mode === 'monthly');
+  document.getElementById('segAnnual').classList.toggle('active', mode === 'annual');
+    renderAll();
+}
+
+
+function ensureServices() {
+  if (!Array.isArray(state.services)) state.services = [];
+}
+function addServiceContact() {
+  ensureServices();
+  const role = (document.getElementById('srvRole').value || '').trim();
+  const name = (document.getElementById('srvName').value || '').trim();
+  const phone = (document.getElementById('srvPhone').value || '').trim();
+  if (!role && !name && !phone) return showToast('اكتب بيانات الخدمة أولاً');
+  state.services.push({ role: role || 'فني', name: name || '-', phone: phone || '-' });
+  saveState();
+  document.getElementById('srvRole').value = '';
+  document.getElementById('srvName').value = '';
+  document.getElementById('srvPhone').value = '';
+  renderServicesTable();
+  showToast('تم إضافة الرقم ✅');
+}
+function updateServiceRow(idx, field, val) {
+  ensureServices();
+  if (!state.services[idx]) return;
+  state.services[idx][field] = val;
+  saveState();
+}
+function deleteServiceRow(idx) {
+  ensureServices();
+  state.services.splice(idx, 1);
+  saveState();
+  renderServicesTable();
+}
+function renderServicesTable() {
+  ensureServices();
+  const tbl = document.getElementById('servicesTable');
+  if (!tbl) return;
+  tbl.innerHTML = `<tr><th>الخدمة</th><th>الاسم</th><th>الهاتف</th><th>حذف</th></tr>` +
+    (state.services.length
+      ? state.services.map((s, i) => `<tr>
+          <td><input type="text" value="${s.role || ''}" onchange="updateServiceRow(${i},'role',this.value)" /></td>
+          <td><input type="text" value="${s.name || ''}" onchange="updateServiceRow(${i},'name',this.value)" /></td>
+          <td><input type="text" value="${s.phone || ''}" onchange="updateServiceRow(${i},'phone',this.value)" /></td>
+          <td><button class="btn btn-danger" onclick="deleteServiceRow(${i})">حذف</button></td>
+        </tr>`).join('')
+      : `<tr><td colspan="4" style="padding:16px;color:var(--muted);">لا توجد أرقام مسجلة — أضف فني أو كهربائي من الأعلى</td></tr>`);
+}
+
+
+function normalizeEgyptPhone(phone) {
+  let d = String(phone || '').replace(/[^0-9]/g, '');
+  if (!d) return '';
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith('01') && d.length === 11) d = '20' + d;
+  else if (d.startsWith('1') && d.length === 10) d = '20' + d;
+  return d;
+}
+
+function buildResidentMessage(apt) {
+  const u = getUnit(apt);
+  const s = getSummary();
+  const r = s.rows.find(x => String(x.apt) === String(apt));
+  const arrearsTxt = r && r.arrears > 0 ? fmt(r.arrears) : '0 ج.م (مسدد حتى تاريخه)';
+  const paidTxt = r ? fmt(r.paid2026) : '0 ج.م';
+  return `السلام عليكم أ/ ${u.name} (شقة ${u.apt} - ${state.buildingName})\nالشهرية: ${fmt(u.fee)}\nإجمالي المسدد 2026: ${paidTxt}\nالمتأخرات حتى الشهر الحالي: ${arrearsTxt}`;
+}
+
+
+function getTodayKey() {
+  return localDay();
+}
+function ensureLastReminded() {
+  if (!state.lastReminded || typeof state.lastReminded !== 'object') state.lastReminded = {};
+}
+function markReminded(apt) {
+  ensureLastReminded();
+  state.lastReminded[String(apt)] = getTodayKey();
+  saveState();
+}
+function getRemindedLabel(apt) {
+  ensureLastReminded();
+  const d = state.lastReminded[String(apt)];
+  if (!d) return '<span class="badge b-bad">لم يُذكّر</span>';
+  if (d === getTodayKey()) return '<span class="badge b-warn">أُرسل اليوم</span>';
+  return '<span class="badge b-warn">آخر إرسال: ' + d + '</span>';
+}
+
+function sendWhatsAppToUnit(apt) {
+  const u = getUnit(apt);
+  const phone = normalizeEgyptPhone(u.phone);
+  if (!phone) {
+    showToast('لا يوجد رقم هاتف مسجل لشقة ' + apt);
+    return;
+  }
+  const msg = encodeURIComponent(buildResidentMessage(apt));
+  markReminded(apt);
+  openWhatsAppUrl('https://wa.me/' + phone + '?text=' + msg);
+  renderAll();
+}
+
+function ensureWaGroup() {
+  if (!Array.isArray(state.waGroupMembers)) {
+    state.waGroupMembers = state.units.filter(u => u.phone && String(u.phone).trim()).map(u => String(u.apt));
+  }
+  if (typeof state.waGroupLink !== 'string') state.waGroupLink = '';
+}
+
+function openWaGroupModal() {
+  ensureWaGroup();
+  let modal = document.getElementById('waGroupModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'waGroupModal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:1200;display:flex;align-items:center;justify-content:center;padding:14px;';
+    document.body.appendChild(modal);
+  }
+  renderWaGroupModal();
+  modal.style.display = 'flex';
+}
+
+function closeWaGroupModal() {
+  const modal = document.getElementById('waGroupModal');
+  if (modal) modal.style.display = 'none';
+}
+
+function toggleWaMember(apt) {
+  ensureWaGroup();
+  const s = String(apt);
+  const idx = state.waGroupMembers.indexOf(s);
+  if (idx >= 0) state.waGroupMembers.splice(idx, 1);
+  else state.waGroupMembers.push(s);
+  saveState();
+  renderWaGroupModal();
+}
+
+function selectAllWaMembers(all) {
+  state.waGroupMembers = all ? state.units.map(u => String(u.apt)) : [];
+  saveState();
+  renderWaGroupModal();
+}
+
+function saveWaGroupLink(val) {
+  state.waGroupLink = (val || '').trim();
+  saveState();
+}
+
+function copyWaBroadcastText() {
+  ensureWaGroup();
+  const msgEl = document.getElementById('waBroadcastMsg');
+  const text = (msgEl ? msgEl.value : '').trim() || `إعلان اتحاد ملاك ${state.buildingName}: يرجى سداد شهرية الصيانة المستحقة.`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast('تم نسخ الرسالة ✅')).catch(() => {});
+  }
+  if (state.waGroupLink) {
+    window.open(state.waGroupLink, '_blank');
+  }
+}
+
+function sendWaIndividuallyNext() {
+  ensureWaGroup();
+  const msgEl = document.getElementById('waBroadcastMsg');
+  const customMsg = (msgEl ? msgEl.value : '').trim();
+  const members = state.waGroupMembers
+    .map(apt => getUnit(apt))
+    .filter(u => normalizeEgyptPhone(u.phone));
+  if (!members.length) {
+    showToast('اختر سكاناً لديهم أرقام هواتف أولاً');
+    return;
+  }
+  const queueIdx = Number(window._waQueueIdx || 0) % members.length;
+  const u = members[queueIdx];
+  window._waQueueIdx = queueIdx + 1;
+  const body = customMsg ? `${customMsg}\n\n${buildResidentMessage(u.apt)}` : buildResidentMessage(u.apt);
+  const phone = normalizeEgyptPhone(u.phone);
+  showToast(`فتح واتساب لـ شقة ${u.apt} (${queueIdx + 1}/${members.length})`);
+  openWhatsAppUrl('https://wa.me/' + phone + '?text=' + encodeURIComponent(body));
+}
+
+function renderWaGroupModal() {
+  ensureWaGroup();
+  const modal = document.getElementById('waGroupModal');
+  if (!modal) return;
+  const listHtml = state.units.map(u => {
+    const checked = state.waGroupMembers.includes(String(u.apt)) ? 'checked' : '';
+    const hasPhone = !!normalizeEgyptPhone(u.phone);
+    return `<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:#F4F7FC;border-radius:12px;font-size:13px;cursor:pointer;">
+      <span><input type="checkbox" ${checked} onchange="toggleWaMember('${u.apt}')" /> <b>شقة ${u.apt}</b> — ${u.name}</span>
+      <span style="color:${hasPhone ? '#16A34A' : '#DC2626'};font-weight:700;">${u.phone || 'بدون رقم'}</span>
+    </label>`;
+  }).join('');
+
+  modal.innerHTML = `<div style="background:#fff;color:#1C2B45;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:22px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,0.3);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;font-size:17px;">💬 جروب واتساب العمارة والإرسال الجماعي</h3>
+      <button class="btn btn-danger" onclick="closeWaGroupModal()">إغلاق</button>
+    </div>
+    <label class="fld" style="margin-bottom:10px;">رابط جروب واتساب العمارة (اختياري)
+      <input type="text" value="${state.waGroupLink || ''}" placeholder="https://chat.whatsapp.com/..." onchange="saveWaGroupLink(this.value)" />
+    </label>
+    <label class="fld" style="margin-bottom:10px;">نص الرسالة الجماعية / الإعلان
+      <textarea id="waBroadcastMsg" rows="3" style="width:100%;padding:10px;border:none;border-radius:14px;background:#E9EFF8;font-size:13px;">السلام عليكم سكان ${state.buildingName}، نرجو التكرم بسداد شهرية الصيانة المستحقة.</textarea>
+    </label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      <button class="btn btn-success" onclick="copyWaBroadcastText()">📋 نسخ الرسالة وفتح الجروب</button>
+      <button class="btn btn-primary" onclick="sendWaIndividuallyNext()">📨 إرسال لكل واحد لوحده (بالترتيب)</button>
+      <button class="btn btn-outline" onclick="selectAllWaMembers(true)">تحديد الكل</button>
+      <button class="btn btn-outline" onclick="selectAllWaMembers(false)">إلغاء الكل</button>
+    </div>
+    <div style="font-size:12px;color:#6B7C96;margin-bottom:6px;">المحددون في الجروب: <b>${state.waGroupMembers.length}</b> من ${state.units.length}</div>
+    <div style="display:grid;gap:6px;">${listHtml}</div>
+  </div>`;
+}
+
+
+function isPastGracePeriod() {
+  const now = new Date();
+  const baseYear = Number(state.baseYear || 2026);
+  const dueDay = getDueDay();
+  if (now.getFullYear() > baseYear) return true;
+  if (now.getFullYear() === baseYear && now.getDate() >= dueDay) return true;
+  return false;
+}
+
+function getOverdueListWithPhone() {
+  const s = getSummary();
+  return s.rows.filter(r => r.fee > 0 && r.arrears > 0 && normalizeEgyptPhone(r.phone));
+}
+
+function updateOverdueBanner() {
+  const banner = document.getElementById('overdueAlertBanner');
+  const textEl = document.getElementById('overdueAlertText');
+  if (!banner || !textEl) return;
+  const s = getSummary();
+  const overdueAll = s.rows.filter(r => r.fee > 0 && r.arrears > 0);
+  const dueDay = getDueDay();
+  if (isPastGracePeriod() && overdueAll.length > 0) {
+    const withPhone = overdueAll.filter(r => normalizeEgyptPhone(r.phone)).length;
+    ensureLastReminded();
+    const remindedToday = overdueAll.filter(r => state.lastReminded[String(r.apt)] === getTodayKey()).length;
+    textEl.textContent = `⏰ عدّى يوم السماح (${dueDay}) — متأخرات: ${overdueAll.length} شقة | أُرسل اليوم: ${remindedToday} (${withPhone} برقم واتساب).`;
+    banner.style.display = 'flex';
+  } else {
+    banner.style.display = 'none';
+  }
+}
+
+function sendNextOverdueReminder() {
+  ensureLastReminded();
+  const list = getOverdueListWithPhone();
+  if (!list.length) {
+    showToast('لا توجد شقق متأخرة لديها أرقام هواتف مسجلة');
+    return;
+  }
+  const today = getTodayKey();
+  const pending = list.filter(r => state.lastReminded[String(r.apt)] !== today);
+  const pool = pending.length ? pending : list;
+  const idx = Number(window._overdueQueueIdx || 0) % pool.length;
+  const r = pool[idx];
+  window._overdueQueueIdx = idx + 1;
+  markReminded(r.apt);
+  const phone = normalizeEgyptPhone(r.phone);
+  const msg = `تذكير لطيف — ${state.buildingName}\nالسلام عليكم أ/ ${r.name} (شقة ${r.apt})،\nمر يوم السماح الشهري (يوم ${getDueDay()}) ويوجد مبلغ متأخر حتى الشهر الحالي بقيمة: ${fmt(r.arrears)}.\nبرجاء التكرم بالسداد في أقرب وقت، وشكراً لتعاونكم.`;
+  showToast(`فتح واتساب شقة ${r.apt} (متبقٍ اليوم: ${pending.length})`);
+  window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+  renderAll();
+}
+
+
+let unitFilterMode = 'all';
+let activeDetailApt = null;
+
+function setUnitFilter(mode) {
+  unitFilterMode = mode;
+  document.getElementById('fAll')?.classList.toggle('active', mode === 'all');
+  document.getElementById('fPaid')?.classList.toggle('active', mode === 'paid');
+  document.getElementById('fArrears')?.classList.toggle('active', mode === 'arrears');
+  renderUnitsTable();
+}
+
+function openUnitsList() {
+  showTab('units');
+  renderUnitsCards();
+}
+
+function openUnitDetail(apt) {
+  activeDetailApt = String(apt);
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  const sec = document.getElementById('unit_detail');
+  if (sec) sec.classList.add('active');
+  document.body.classList.add('inner');
+  renderUnitDetail();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateUnitRole(apt, val) {
+  const u = state.units.find(x => String(x.apt) === String(apt));
+  if (!u) return;
+  u.role = val;
+  if (val === 'مستأجر') {
+    if (typeof u.ownerName !== 'string') u.ownerName = '';
+    if (typeof u.ownerPhone !== 'string') u.ownerPhone = '';
+  }
+  saveState();
+  renderUnitDetail();
+  renderUnitsCards();
+  showToast('تم تحديث الصفة إلى ' + val + ' ✅');
+}
+
+function updateUnitField(apt, field, val) {
+  const u = state.units.find(x => String(x.apt) === String(apt));
+  if (!u) return;
+  u[field] = (val || '').trim();
+  saveState();
+  renderUnitsCards();
+  showToast('تم حفظ البيانات ✅');
+}
+
+function sendWhatsAppToOwner(apt) {
+  const u = getUnit(apt);
+  const phone = normalizeEgyptPhone(u.ownerPhone || '');
+  if (!phone) {
+    showToast('لا يوجد رقم واتساب مسجل للمالك');
+    return;
+  }
+  const msg = encodeURIComponent(`السلام عليكم أ/ ${u.ownerName || 'المالك'} (مالك شقة ${u.apt} - ${state.buildingName})، نود التواصل بخصوص الشقة.`);
+  openWhatsAppUrl('https://wa.me/' + phone + '?text=' + msg);
+}
+
+function renderUnitDetail() {
+  const body = document.getElementById('unitDetailBody');
+  const titleEl = document.getElementById('unitDetailTitle');
+  const waBtn = document.getElementById('unitDetailWaBtn');
+  if (!body || !activeDetailApt) return;
+  const u = getUnit(activeDetailApt);
+  const s = getSummary();
+  const r = s.rows.find(x => String(x.apt) === String(activeDetailApt)) || { totalPaid: 0, arrears: 0, rollover2027: 0, status: '-' };
+  const sm = u.startMonthIdx || 0;
+  const monthOpts = MONTHS.map((m, idx) => `<option value="${idx}" ${sm === idx ? 'selected' : ''}>${m} 2026</option>`).join('');
+  const isTenant = u.role === 'مستأجر';
+
+  titleEl.textContent = `شقة ${u.apt} — الدور ${u.floor}`;
+  waBtn.onclick = () => sendWhatsAppToUnit(u.apt);
+
+  const ownerSection = isTenant ? `
+    <div class="owner-box">
+      <div style="font-weight:900;font-size:15px;color:#1E3A8A;margin-bottom:10px;">🏠 بيانات المالك (لأن الساكن مستأجر)</div>
+      <div class="detail-grid">
+        <label class="fld">اسم المالك
+          <input type="text" value="${u.ownerName || ''}" placeholder="اكتب اسم المالك" onchange="updateUnitField('${u.apt}','ownerName',this.value)" />
+        </label>
+        <label class="fld">رقم واتساب المالك
+          <input type="text" value="${u.ownerPhone || ''}" placeholder="01xxxxxxxxx" onchange="updateUnitField('${u.apt}','ownerPhone',this.value)" />
+        </label>
+        <div style="display:flex;align-items:flex-end;">
+          <button type="button" class="btn btn-success" style="width:100%;" onclick="sendWhatsAppToOwner('${u.apt}')">💬 واتساب المالك</button>
+        </div>
+      </div>
+    </div>
+  ` : '';
+
+  body.innerHTML = `
+    <div class="card" style="margin-bottom:12px;background:linear-gradient(135deg,#EEF4FF,#F8FAFC);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div>
+          <div style="font-size:18px;font-weight:900;">شقة ${u.apt} — ${u.name}</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:2px;">الصفة: <b>${isTenant ? 'مستأجر' : 'مالك'}</b>${isTenant ? ` · المالك: <b>${u.ownerName || 'غير مسجل'}</b>` : ''}</div>
+        </div>
+        <span class="badge ${r.arrears > 0 ? 'b-bad' : 'b-ok'}" style="font-size:13px;padding:6px 12px;">${r.arrears > 0 ? 'متأخر ' + fmt(r.arrears) : 'مسدد'}</span>
+      </div>
+    </div>
+    <div class="kpi-grid" style="margin-bottom:12px;">
+      <div class="kpi success"><div class="kpi-meta"><div class="label">إجمالي المدفوع</div><div class="val">${fmt(r.totalPaid)}</div></div></div>
+      <div class="kpi danger"><div class="kpi-meta"><div class="label">المتأخرات</div><div class="val">${fmt(r.arrears)}</div></div></div>
+      <div class="kpi warn"><div class="kpi-meta"><div class="label">مرحل 2027</div><div class="val">${fmt(r.rollover2027)}</div></div></div>
+      <div class="kpi amber"><div class="kpi-meta"><div class="label">الحالة</div><div class="val" style="font-size:15px;">${r.arrears > 0 ? 'متأخر' : 'مسدد'}</div></div></div>
+    </div>
+    <div class="card">
+      <h2>✏️ تعديل جميع بيانات الشقة</h2>
+      <div class="detail-grid">
+        <label class="fld">اسم الساكن / الشاغل
+          <input type="text" value="${u.name || ''}" onchange="updateUnitName('${u.apt}', this.value)" />
+        </label>
+        <label class="fld">الصفة (مالك / مستأجر)
+          <select onchange="updateUnitRole('${u.apt}', this.value)">
+            <option value="مالك" ${!isTenant ? 'selected' : ''}>مالك</option>
+            <option value="مستأجر" ${isTenant ? 'selected' : ''}>مستأجر</option>
+          </select>
+        </label>
+        <label class="fld">رقم الهاتف / واتساب
+          <input type="text" value="${u.phone || ''}" onchange="updateUnitPhone('${u.apt}', this.value)" />
+        </label>
+        <label class="fld">الشهرية (ج.م)
+          <input type="number" min="0" step="10" value="${u.fee}" onchange="updateUnitFee('${u.apt}', this.value)" />
+        </label>
+        <label class="fld">بداية الحساب
+          <select onchange="updateUnitStartMonth('${u.apt}', this.value)">${monthOpts}</select>
+        </label>
+        <label class="fld">حالة الشقة
+          <select onchange="updateUnitStatus('${u.apt}', this.value)">
+            <option value="مسكونة" ${u.status === 'مسكونة' ? 'selected' : ''}>مسكونة</option>
+            <option value="مغلقة" ${u.status === 'مغلقة' ? 'selected' : ''}>مغلقة</option>
+            <option value="معفاة" ${u.status === 'معفاة' ? 'selected' : ''}>معفاة</option>
+          </select>
+        </label>
+      </div>
+      ${ownerSection}
+      <label class="fld" style="margin-top:12px;">ملاحظات الشقة
+        <input type="text" value="${u.notes || ''}" placeholder="أي ملاحظات إضافية..." onchange="updateUnitField('${u.apt}','notes',this.value)" />
+      </label>
+    </div>
+  `;
+}
+
+function renderUnitsCards() {
+  const container = document.getElementById('unitsCardsContainer');
+  if (!container) return;
+  const q = (document.getElementById('unitSearchInput')?.value || '').trim().toLowerCase();
+  const s = getSummary();
+  const rowMap = {};
+  s.rows.forEach(r => rowMap[String(r.apt)] = r);
+
+  const filtered = state.units.filter(u => {
+    const r = rowMap[String(u.apt)] || { arrears: 0 };
+    if (unitFilterMode === 'paid' && r.arrears > 0) return false;
+    if (unitFilterMode === 'arrears' && !(u.fee > 0 && r.arrears > 0)) return false;
+    if (!q) return true;
+    return String(u.apt).toLowerCase().includes(q)
+      || String(u.name || '').toLowerCase().includes(q)
+      || String(u.ownerName || '').toLowerCase().includes(q)
+      || String(u.phone || '').toLowerCase().includes(q);
+  });
+
+  const floorNames = { '0': 'الدور الأرضي', '1': 'الدور الأول', '2': 'الدور الثاني', '3': 'الدور الثالث', '4': 'الدور الرابع', '5': 'الدور الخامس', '6': 'الدور السادس' };
+  const grouped = {};
+  filtered.forEach(u => {
+    const fl = String(u.floor ?? '0');
+    if (!grouped[fl]) grouped[fl] = [];
+    grouped[fl].push(u);
+  });
+
+  const keys = Object.keys(grouped).sort((a, b) => Number(a) - Number(b));
+  if (!keys.length) {
+    container.innerHTML = '<div style="text-align:center;color:var(--muted);padding:18px;">لا توجد شقق مطابقة للبحث</div>';
+    return;
+  }
+
+  container.innerHTML = keys.map(fl => {
+    const label = floorNames[fl] || ('الدور ' + fl);
+    const cards = grouped[fl].map(u => {
+      const r = rowMap[String(u.apt)] || { arrears: 0, rollover2027: 0 };
+      let badge = '<span class="badge b-ok">ملتزم</span>';
+      if (u.fee === 0) badge = '<span class="badge b-warn">معفى</span>';
+      else if (r.arrears > 0) badge = `<span class="badge b-bad">متأخر ${fmt(r.arrears)}</span>`;
+      else if (r.rollover2027 > 0) badge = '<span class="badge b-ok">مدفوع مقدماً</span>';
+      const roleTag = u.role === 'مستأجر' ? `مستأجر · المالك: ${u.ownerName || 'غير محدد'}` : 'مالك';
+      return `<div class="unit-card" onclick="openUnitDetail('${u.apt}')">
+        <div class="unit-card-left">
+          <div class="icon-3d ic-blue" style="width:42px;height:42px;font-size:18px;">🏢</div>
+          <div>
+            <div class="unit-card-title">${u.apt} | ${u.name}</div>
+            <div class="unit-card-sub">${roleTag} · ${u.fee > 0 ? u.fee + ' ج.م' : 'معفى'}</div>
+          </div>
+        </div>
+        <div class="unit-card-right">${badge}<span style="color:var(--muted);font-weight:900;">‹</span></div>
+      </div>`;
+    }).join('');
+    return `<div class="floor-tag">${label}</div>${cards}`;
+  }).join('');
+}
+
+
+function renderUnitsTable() {
+  const tbl = document.getElementById('unitsTable');
+  if (!tbl) return;
+  const s = getSummary();
+  const rowMap = {};
+  s.rows.forEach(r => rowMap[String(r.apt)] = r);
+
+  tbl.innerHTML =
+    `<tr><th>الشقة</th><th>الدور</th><th>الساكن</th><th>الصفة</th><th>بيانات المالك (لو مستأجر)</th><th>الهاتف</th><th>واتساب</th><th>الشهرية</th><th>بداية الحساب</th><th>السداد</th><th>الحالة</th></tr>` +
+    state.units.map(u => {
+      const sm = u.startMonthIdx || 0;
+      const opts = MONTHS.map((m, idx) => `<option value="${idx}" ${sm === idx ? 'selected' : ''}>${m} 2026</option>`).join('');
+      const isTenant = u.role === 'مستأجر';
+      const r = rowMap[String(u.apt)] || { arrears: 0 };
+      const payBadge = u.fee === 0
+        ? '<span class="badge b-warn">معفى</span>'
+        : (r.arrears > 0 ? `<span class="badge b-bad">متأخر ${fmt(r.arrears)}</span>` : '<span class="badge b-ok">مسدد</span>');
+      const ownerCell = isTenant
+        ? `<div style="display:flex;flex-direction:column;gap:4px;min-width:190px;">
+            <input type="text" value="${u.ownerName || ''}" placeholder="اسم المالك" style="padding:5px 8px;font-size:12px;" onchange="updateUnitField('${u.apt}','ownerName',this.value)" />
+            <input type="text" value="${u.ownerPhone || ''}" placeholder="واتساب المالك" style="padding:5px 8px;font-size:12px;" onchange="updateUnitField('${u.apt}','ownerPhone',this.value)" />
+          </div>`
+        : `<span style="color:var(--muted);font-size:12px;">—</span>`;
+
+      return `<tr>
+        <td><button type="button" class="btn btn-primary" style="padding:5px 10px;font-size:12px;" onclick="openUnitDetail('${u.apt}')">${u.apt}</button></td>
+        <td>${u.floor}</td>
+        <td><input type="text" value="${u.name}" style="width:145px;padding:6px;text-align:right;" onchange="updateUnitName('${u.apt}', this.value)" /></td>
+        <td>
+          <select style="padding:6px;" onchange="updateUnitRole('${u.apt}', this.value)">
+            <option value="مالك" ${!isTenant ? 'selected' : ''}>مالك</option>
+            <option value="مستأجر" ${isTenant ? 'selected' : ''}>مستأجر</option>
+          </select>
+        </td>
+        <td>${ownerCell}</td>
+        <td><input type="text" value="${u.phone || ''}" placeholder="رقم الهاتف" style="width:120px;padding:6px;text-align:center;" onchange="updateUnitPhone('${u.apt}', this.value)" /></td>
+        <td><button type="button" class="btn btn-success" style="padding:6px 10px;" onclick="sendWhatsAppToUnit('${u.apt}')" title="إرسال واتساب">💬</button></td>
+        <td><input type="number" min="0" step="10" value="${u.fee}" style="width:80px;text-align:center;padding:6px;" onchange="updateUnitFee('${u.apt}', this.value)" /></td>
+        <td><select style="padding:6px;" onchange="updateUnitStartMonth('${u.apt}', this.value)">${opts}</select></td>
+        <td>${payBadge}</td>
+        <td><select style="padding:6px;" onchange="updateUnitStatus('${u.apt}', this.value)">
+          <option value="مسكونة" ${u.status === 'مسكونة' ? 'selected' : ''}>مسكونة</option>
+          <option value="مغلقة" ${u.status === 'مغلقة' ? 'selected' : ''}>مغلقة</option>
+          <option value="معفاة" ${u.status === 'معفاة' ? 'selected' : ''}>معفاة</option>
+        </select></td>
+      </tr>`;
+    }).join('');
+}
+
+
+function syncHeaderAndCounts() {
+  const hello = document.getElementById('appHello');
+  const role = document.getElementById('appRole');
+  const cnt = document.getElementById('unitsCountLabel');
+  if (hello) hello.textContent = 'مرحباً ' + (state.ownerName || 'أمين الصندوق');
+  if (role) role.textContent = 'Owner · ' + (state.buildingName || 'اسم العقار');
+  if (cnt) cnt.textContent = String((state.units || []).length);
+  document.title = (state.buildingName ? state.buildingName + ' — ' : '') + 'إدارة العمارة';
+}
+
+function loadSettingsForm() {
+  const b = document.getElementById('setBuildingName');
+  if (!b) return;
+  b.value = state.buildingName || '';
+  document.getElementById('setOwnerName').value = state.ownerName || '';
+  document.getElementById('setFloorsCount').value = Number(state.floorsCount ?? 4);
+  document.getElementById('setAptsPerFloor').value = Number(state.aptsPerFloor ?? 4);
+  document.getElementById('setHasGround').value = state.hasGroundFloor === false ? 'no' : 'yes';
+  document.getElementById('setDefaultFee').value = Number(state.defaultFee || 0);
+  document.getElementById('setBaseYear').value = Number(state.baseYear || 2026);
+  document.getElementById('setDueDay').value = getDueDay();
+}
+
+function saveBuildingSettings(e) {
+  e.preventDefault();
+  const bName = (document.getElementById('setBuildingName').value || '').trim() || 'اسم العقار';
+  const oName = (document.getElementById('setOwnerName').value || '').trim() || 'أمين الصندوق';
+  const floors = Math.max(0, Number(document.getElementById('setFloorsCount').value || 0));
+  const perFloor = Math.max(1, Number(document.getElementById('setAptsPerFloor').value || 1));
+  const hasGround = document.getElementById('setHasGround').value === 'yes';
+  const defFee = Math.max(0, Number(document.getElementById('setDefaultFee').value || 0));
+  const baseYear = Number(document.getElementById('setBaseYear').value || 2026);
+  const dueDay = Math.min(28, Math.max(1, Number(document.getElementById('setDueDay').value || 10)));
+
+  state.buildingName = bName;
+  state.ownerName = oName;
+  state.floorsCount = floors;
+  state.aptsPerFloor = perFloor;
+  state.hasGroundFloor = hasGround;
+  state.defaultFee = defFee;
+  state.baseYear = baseYear;
+  state.dueDay = dueDay;
+
+  const existingMap = {};
+  (state.units || []).forEach(u => { existingMap[String(u.apt)] = u; });
+
+  const newUnits = [];
+  const startF = hasGround ? 0 : 1;
+  for (let fl = startF; fl <= floors; fl++) {
+    for (let idx = 1; idx <= perFloor; idx++) {
+      const aptNo = fl === 0 ? String(idx) : String(fl * 10 + idx);
+      if (existingMap[aptNo]) {
+        newUnits.push(existingMap[aptNo]);
+      } else {
+        newUnits.push({
+          apt: aptNo,
+          floor: String(fl),
+          name: 'شقة ' + aptNo,
+          role: 'مالك',
+          phone: '',
+          fee: defFee,
+          status: 'مسكونة',
+          notes: '',
+          startMonthIdx: 0
+        });
+      }
+    }
+  }
+  state.units = newUnits;
+  saveState();
+  initFormDefaults();
+  renderAll();
+  showToast('تم حفظ الإعدادات وتحديث ' + newUnits.length + ' شقة ✅');
+}
+
+function addSingleUnit(e) {
+  e.preventDefault();
+  const apt = (document.getElementById('addAptNo').value || '').trim();
+  const floor = String(Math.max(0, Number(document.getElementById('addAptFloor').value || 0)));
+  const name = (document.getElementById('addAptName').value || '').trim() || ('شقة ' + apt);
+  const fee = Math.max(0, Number(document.getElementById('addAptFee').value || 0));
+  if (!apt) return;
+  if ((state.units || []).some(u => String(u.apt) === apt)) {
+    return showToast('رقم الشقة موجود بالفعل');
+  }
+  state.units.push({ apt, floor, name, role: 'مالك', phone: '', fee, status: 'مسكونة', notes: '', startMonthIdx: 0 });
+  saveState();
+  e.target.reset();
+  initFormDefaults();
+  renderAll();
+  showToast('تم إضافة شقة ' + apt + ' ✅');
+}
+
+function resetAllDataEmpty() {
+  if (!confirm('هل تريد تفريغ جميع بيانات التطبيق (الشقق + الوصولات + المصروفات)؟')) return;
+  if (!confirm('تأكيد أخير: لا يمكن التراجع بدون نسخة احتياطية!')) return;
+  state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  saveState();
+  initFormDefaults();
+  loadSettingsForm();
+  renderAll();
+  showToast('تم تفريغ جميع البيانات بنجاح ✅');
+}
+
+function renderAll() {
+  syncHeaderAndCounts();
+  loadSettingsForm();
+  renderUnitsCards();
+  updateOverdueBanner();
+  renderServicesTable();
+  const ddEl = document.getElementById('dueDayInput'); if (ddEl) ddEl.value = getDueDay();
+  const s = getSummary();
+  const now = new Date();
+  document.getElementById('todayCard').textContent = '📅 ' + now.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  document.getElementById('periodTitle').textContent = periodMode === 'monthly' ? MONTHS[now.getMonth()] + ' ' + now.getFullYear() : 'سنة ' + now.getFullYear();
+  const prefix = now.getFullYear() + (periodMode === 'monthly' ? '-' + String(now.getMonth() + 1).padStart(2, '0') : '-');
+  const sumIn = list => list.filter(x => String(x.date || '').startsWith(prefix)).reduce((a, x) => a + Number(x.amount || 0), 0);
+  const periodIn = sumIn(state.receipts), periodOut = sumIn(state.expenses);
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi success"><div class="icon-3d ic-green">🪙</div><div class="kpi-meta"><div class="label">الإيرادات</div><div class="val">${Number(periodIn).toLocaleString('ar-EG')}</div><div class="unit">جنيه</div></div></div>
+    <div class="kpi danger"><div class="icon-3d ic-red">📕</div><div class="kpi-meta"><div class="label">المصروفات</div><div class="val">${Number(periodOut).toLocaleString('ar-EG')}</div><div class="unit">جنيه</div></div></div>
+    <div class="kpi warn"><div class="kpi-meta"><div class="label">رصيد الصندوق الحالي (من البداية)</div><div class="val">${Number(s.balance||0).toLocaleString('ar-EG')}</div><div class="unit">جنيه</div></div></div>
+    <div class="kpi amber"><div class="icon-3d ic-amber">⏰</div><div class="kpi-meta"><div class="label">المتأخرات</div><div class="val">${s.arrearsUnits} شقة</div><div class="unit">${Number(s.totalArrears||0).toLocaleString('ar-EG')} جنيه</div></div></div>
+  `;
+
+  const late = s.rows.filter(r => r.fee > 0 && r.arrears > 0).sort((a, b) => b.arrears - a.arrears);
+  document.getElementById('lateCard').innerHTML = '<h2>⚠️ المتأخرين (' + late.length + ')</h2>' + (late.length
+    ? late.slice(0, 5).map(r => `<div class="late-row"><div onclick="openUnitDetail('${r.apt}')"><b>شقة ${r.apt}</b> · ${r.name}<div class="late-amt">${fmt(r.arrears)}</div></div><button class="btn btn-success" onclick="sendWhatsAppToUnit('${r.apt}')">واتساب</button></div>`).join('')
+      + (late.length > 5 ? `<button class="btn btn-outline" style="width:100%;margin-top:10px;" onclick="showTab('arrears')">عرض الكل</button>` : '')
+    : '<div style="color:var(--muted);">كل الشقق مسددة 🎉</div>');
+  const lastBk = localStorage.getItem('building_manager_last_backup_v3');
+  document.getElementById('backupBanner').style.display = lastBk && (Date.now() - new Date(lastBk)) < 7 * 864e5 ? 'none' : 'flex';
+
+  document.getElementById('recentReceiptsTable').innerHTML = state.receipts.length
+    ? `<tr><th>رقم الوصل</th><th>التاريخ</th><th>الشقة</th><th>الساكن</th><th>المبلغ</th><th>الشهور المغطاة</th></tr>` +
+      state.receipts.slice(0, 8).map((r, i) => {
+        const u = getUnit(r.apt);
+        return `<tr><td>${r.no}</td><td>${r.date}</td><td>${r.apt}</td><td>${waBtnFor(i)} ${u.name}</td><td><b>${fmt(r.amount)}</b></td><td>${(r.monthsList || []).join('، ') || '-'}</td></tr>`;
+      }).join('')
+    : `<tr><td style="padding:18px;color:var(--muted);">لا توجد وصولات توريد مسجلة حالياً — الرصيد 0 ج.م</td></tr>`;
+
+  document.getElementById('receiptsTable').innerHTML = state.receipts.length
+    ? `<tr><th>رقم الوصل</th><th>التاريخ</th><th>الشقة</th><th>الساكن</th><th>الشهرية</th><th>المبلغ</th><th>الشهور المغطاة</th><th>الطريقة</th><th>ملاحظات</th><th>صورة</th><th>حذف</th></tr>` +
+      state.receipts.map((r, i) => {
+        const u = getUnit(r.apt);
+        return `<tr><td>${r.no}</td><td>${r.date}</td><td>${r.apt}</td><td>${waBtnFor(i)} ${u.name}</td><td>${u.fee}</td><td><b>${fmt(r.amount)}</b></td><td>${(r.monthsList || []).join('، ') || '-'}</td><td>${r.method}</td><td>${r.notes || '-'}</td><td>${r.photo ? '<img src="' + r.photo + '" style="width:44px;height:44px;object-fit:cover;border-radius:8px;" />' : '-'}</td>
+        <td><button class="btn btn-danger" onclick="deleteReceipt(${i})">حذف</button></td></tr>`;
+      }).join('')
+    : `<tr><td style="padding:18px;color:var(--muted);">لا توجد وصولات بعد</td></tr>`;
+
+  const pick = document.getElementById('pickReceipt');
+  const prevVal = pick.value;
+  pick.innerHTML = state.receipts.map((r, i) => {
+    const u = getUnit(r.apt);
+    return `<option value="${i}">وصل ${r.no} — شقة ${r.apt} (${u.name}) — ${r.amount} ج.م</option>`;
+  }).join('');
+  if (prevVal && state.receipts[prevVal]) pick.value = prevVal;
+  renderReceiptCard();
+
+  document.getElementById('col2026Table').innerHTML =
+    `<tr><th>الشقة</th><th>الساكن</th><th>الشهرية</th><th>إجمالي المدفوع</th>` +
+    MONTHS.map(m => `<th>${m}</th>`).join('') +
+    `<th>المتبقي</th><th>مرحل 2027</th><th>الحالة</th></tr>` +
+    s.rows.map(r => {
+      const bCls = (r.status === 'مسدد بالكامل' || r.status === 'مسدد حتى تاريخه') ? 'b-ok' : (r.status === 'متأخر' ? 'b-bad' : 'b-warn');
+      return `<tr><td><b>${r.apt}</b></td><td>${r.name}</td><td>${r.fee}</td><td><b>${r.totalPaid}</b></td>` +
+        r.m2026.map((v, idx) => idx < (r.startMonthIdx||0) ? `<td style="color:#94A3B8;background:#F1F5F9;">—</td>` : `<td>${v}</td>`).join('') +
+        `<td>${r.arrears}</td><td>${r.rollover2027}</td><td><span class="badge ${bCls}">${r.status}</span></td></tr>`;
+    }).join('');
+
+  document.getElementById('col2027Table').innerHTML =
+    `<tr><th>الشقة</th><th>الساكن</th><th>الشهرية</th><th>المرحل من 2026</th>` +
+    MONTHS.map(m => `<th>${m}</th>`).join('') + `<th>مرحل 2028</th></tr>` +
+    s.rows.filter(r => r.fee > 0).map(r =>
+      `<tr><td><b>${r.apt}</b></td><td>${r.name}</td><td>${r.fee}</td><td><b>${r.rollover2027}</b></td>` +
+      r.m2027.map(v => `<td>${v}</td>`).join('') + `<td>${r.rollover2028}</td></tr>`
+    ).join('');
+
+  // Arrears EXCLUDES exempt (fee === 0)
+  const arrRows = s.rows.filter(r => r.fee > 0 && r.arrears > 0);
+  document.getElementById('arrearsTable').innerHTML =
+    `<tr><th>الشقة</th><th>الدور</th><th>الساكن</th><th>الهاتف</th><th>حالة التذكير</th><th>إعادة إرسال</th><th>الشهرية</th><th>المطلوب حتى الشهر الحالي</th><th>المسدد</th><th>المتأخرات</th></tr>` +
+    arrRows.map(r =>
+      `<tr><td><b>${r.apt}</b></td><td>${r.floor}</td><td>${r.name}</td><td>${r.phone || '-'}</td><td>${getRemindedLabel(r.apt)}</td><td><button type="button" class="btn btn-success" style="padding:5px 9px;" onclick="sendWhatsAppToUnit('${r.apt}')">🔁 واتساب</button></td><td>${r.fee}</td><td>${fmt(r.dueToDate)}</td><td>${fmt(r.paidToDate)}</td><td><span class="badge b-bad">${fmt(r.arrears)}</span></td></tr>`
+    ).join('') +
+    `<tr><td colspan="9" style="text-align:left;font-weight:800;">إجمالي المتأخرات</td><td><b>${fmt(s.totalArrears)}</b></td></tr>`;
+
+  document.getElementById('expensesTable').innerHTML = state.expenses.length
+    ? `<tr><th>التاريخ</th><th>البند</th><th>التفاصيل</th><th>المبلغ</th><th>الطريقة</th><th>صورة</th><th>حذف</th></tr>` +
+      state.expenses.map((ex, i) =>
+        `<tr><td>${ex.date}</td><td><b>${ex.category}</b></td><td>${ex.details}</td><td>${fmt(ex.amount)}</td><td>${ex.method}</td><td>${ex.photo ? '<img src="' + ex.photo + '" style="width:44px;height:44px;object-fit:cover;border-radius:8px;" />' : '-'}</td>
+        <td><button class="btn btn-danger" onclick="deleteExpense(${i})">حذف</button></td></tr>`
+      ).join('')
+    : `<tr><td style="padding:18px;color:var(--muted);">لا توجد مصروفات مسجلة حالياً</td></tr>`;
+
+  renderUnitsTable();
+}
+
+initFormDefaults();
+updateBackupStatus();
+loadSettingsForm();
+renderAll();
+</script>
+
+<div id="installBar" style="display:none;position:fixed;bottom:14px;left:14px;right:14px;background:#0F4C5C;color:#fff;padding:12px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,0.22);z-index:999;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+  <div style="font-size:13px;font-weight:700;">📲 ثبّت «إدارة العمارة» كأيقونة على الشاشة الرئيسية</div>
+  <div style="display:flex;gap:8px;">
+    <button id="btnInstallApp" style="background:#E36414;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:800;cursor:pointer;">تثبيت التطبيق</button>
+    <button onclick="document.getElementById('installBar').style.display='none'" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.4);padding:8px 10px;border-radius:8px;cursor:pointer;">إغلاق</button>
+  </div>
+</div>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const bar = document.getElementById('installBar');
+  if (bar) bar.style.display = 'flex';
+});
+document.addEventListener('click', async (e) => {
+  if (e.target && e.target.id === 'btnInstallApp' && deferredPrompt) {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('installBar').style.display = 'none';
+  }
+});
+</script>
+
+</body>
+</html>
