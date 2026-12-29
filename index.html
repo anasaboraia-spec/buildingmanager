@@ -2,14 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#0F4C5C">
+<meta name="theme-color" content="#111a38">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="إدارة العمارة">
+<meta name="apple-mobile-web-app-title" content="عقاري">
 
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>إدارة العمارة واتحاد الملاك </title>
+<title>عقاري</title>
 <style>
   :root {
     --bg: #EEF3FA;
@@ -269,16 +269,37 @@
   .kpi.warn { text-align:center; }
   .kpi.warn .kpi-meta { text-align:center; }
   .kpi-grid .kpi.amber { grid-column:1/-1; }
+#dashboard .quick-grid .q-tile:nth-child(3){grid-column:1/-1}
+.copy{text-align:center;margin:18px 0 6px;padding:14px;border-top:1px solid #d5e3e6;color:#64808A;font-size:.8rem;line-height:1.9}
+.copy strong{display:block;color:#0F5E6B;font-size:1rem}.copy small{display:block}
+.copy-links{display:flex;justify-content:center;gap:10px}.copy-links a{color:#0F5E6B;text-decoration:none;font-weight:700;background:#E2F2F3;border-radius:999px;padding:2px 14px}
+</style>
+<style>
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:linear-gradient(20deg,#101733,#0a7560);transition:opacity .4s}
+#splash img{width:100%;max-width:520px;-webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent);mask-image:radial-gradient(closest-side,#000 82%,transparent)}
+:root{--blue:#0b6b5a;--blue-dark:#10233f;--bg:#f2f6f5}
+th{background:#10233f}
+.app-top{background:linear-gradient(25deg,#111a38 10%,#0f4655 55%,#0a7a62)!important}
+body .greet-box .hello{color:#fff!important;font-size:20px}
+body .greet-box .role{color:#d5f3e6}
+.app-top{padding:18px 18px 22px!important;border-radius:0 0 30px 30px;justify-content:flex-start!important;margin-bottom:10px}
+.brand-chip{background:#10233f!important;border:2px solid #e8c873}
+.kpi.warn{background:linear-gradient(25deg,#111a38,#0a7a62)!important;border-bottom:5px solid #e8c873}
+.q-tile.primary{background:linear-gradient(135deg,#0a7a62,#0f9b74)!important;color:#fff}
+.copy strong,.copy-links a{color:#0b6b5a}
+@media print{#splash{display:none}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><img src="./splash.jpg" alt=""></div>
+<script>setTimeout(function(){var s=document.getElementById('splash');s.style.opacity=0;setTimeout(function(){s.remove()},450)},1400)</script>
 
 <div class="app-top no-print">
   <div style="display:flex;align-items:center;gap:10px;">
-    <div class="brand-chip">🏢</div>
+    <div class="brand-chip" onclick="goTab('settings')"><img src="./icon-192.png" alt="عقاري" style="width:100%;height:100%;object-fit:cover"></div>
     <div class="greet-box">
-      <div class="hello" id="appHello">مرحباً أمين الصندوق</div>
-      <div class="role" id="appRole">Owner · اسم العقار</div>
+      <div class="hello" id="appHello">عقاري</div>
+      <div class="role" id="appRole" onclick="goTab('settings')">اسم العقار</div>
     </div>
   </div>
   <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
@@ -320,6 +341,9 @@
       <h2>📊 أحدث وصولات التوريد</h2>
       <div class="table-wrap"><table id="recentReceiptsTable"></table></div>
     </div>
+    <footer class="copy"><div>تصميم وتنفيذ التطبيق</div><strong>أنس أحمد رزق</strong>
+      <div class="copy-links"><a href="tel:01001316485">📞 01001316485</a><a href="https://wa.me/201001316485" target="_blank" rel="noopener">💬 واتساب</a></div>
+      <small>© 2026 جميع الحقوق محفوظة</small></footer>
   </section>
 
   <!-- Receipt Log / Supply Voucher -->
@@ -482,17 +506,19 @@
   <!-- Settings Tab -->
   <section id="settings" class="tab">
     <div class="card">
+      <h2>✏️ اسم العمارة ورئيس الاتحاد</h2>
+      <div class="form-grid">
+        <label class="fld">اسم العقار / العمارة<input type="text" id="setBuildingName" placeholder="مثال: عمارة 12" /></label>
+        <label class="fld">اسم رئيس الاتحاد<input type="text" id="setOwnerName" placeholder="مثال: محمد أحمد" /></label>
+        <button type="button" class="btn btn-primary" onclick="saveNames()">💾 حفظ الأسماء</button>
+      </div>
+    </div>
+    <div class="card">
       <h2>⚙️ إعدادات العقار الأساسية
         <button class="btn btn-outline" onclick="goTab('dashboard')">→ الرئيسية</button>
       </h2>
-      <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">عدّل اسم العقار، عدد الأدوار، وعدد الشقق ثم اضغط «تطبيق وإنشاء الشقق» لبناء جدول الشقق تلقائياً.</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">عدّل عدد الأدوار، وعدد الشقق ثم اضغط «تطبيق وإنشاء الشقق» لبناء جدول الشقق تلقائياً.</div>
       <form class="form-grid" onsubmit="saveBuildingSettings(event)">
-        <label class="fld">اسم العقار / العمارة
-          <input type="text" id="setBuildingName" placeholder="مثال: عمارة 621" required />
-        </label>
-        <label class="fld">اسم أمين الصندوق / المسؤول
-          <input type="text" id="setOwnerName" placeholder="مثال: محمد أحمد" />
-        </label>
         <label class="fld">عدد الأدوار (بدون الأرضي)
           <input type="number" id="setFloorsCount" min="0" max="50" value="4" required />
         </label>
@@ -542,6 +568,9 @@
       <div style="font-size:13px;color:#7F1D1D;margin-bottom:10px;">يمسح كل الشقق، الوصولات، المصروفات، وأرقام الخدمات للبدء من الصفر كقالب فارغ تماماً.</div>
       <button type="button" class="btn btn-danger" onclick="resetAllDataEmpty()">تفريغ جميع البيانات</button>
     </div>
+    <footer class="copy"><div>تصميم وتنفيذ التطبيق</div><strong>أنس أحمد رزق</strong>
+      <div class="copy-links"><a href="tel:01001316485">📞 01001316485</a><a href="https://wa.me/201001316485" target="_blank" rel="noopener">💬 واتساب</a></div>
+      <small>© 2026 جميع الحقوق محفوظة</small></footer>
   </section>
 </main>
 <nav class="bottom-nav no-print">
@@ -558,7 +587,7 @@
 const STORAGE_KEY = 'building_manager_template_v1';
 const DEFAULT_DATA = {
   "buildingName": "اسم العقار",
-  "ownerName": "أمين الصندوق",
+  "ownerName": "رئيس الاتحاد",
   "floorsCount": 4,
   "aptsPerFloor": 4,
   "hasGroundFloor": true,
@@ -937,7 +966,7 @@ function exportBackup() {
   a.href = URL.createObjectURL(blob);
   a.download = 'building_backup_v3_' + nowStr + '.json';
   a.click();
-  try { localStorage.setItem('building_manager_last_backup_v3', nowStr); } catch(e) {}
+  try { localStorage.setItem('aqary_last_backup', nowStr); } catch(e) {}
   updateBackupStatus();
   showToast('تم تحميل ملف النسخة الاحتياطية ✅');
 }
@@ -946,7 +975,7 @@ function updateBackupStatus() {
   const el = document.getElementById('backupStatusText');
   if (!el) return;
   let last = null;
-  try { last = localStorage.getItem('building_manager_last_backup_v3'); } catch(e) {}
+  try { last = localStorage.getItem('aqary_last_backup'); } catch(e) {}
   el.textContent = last
     ? '🟢 أوفلاين 100% — آخر نسخة احتياطية: ' + last
     : '🟢 أوفلاين 100% — لم تأخذ نسخة احتياطية بعد';
@@ -1061,7 +1090,7 @@ function drawReceipt(r) {
   const W = 1080, pills = (r.monthsList && r.monthsList.length) ? r.monthsList : ['-'];
   const pillRows = Math.ceil(pills.length / 3), monthsH = 110 + pillRows * 92;
   const notesH = r.notes ? 90 : 0;
-  const H = 640 + 250 + monthsH + 30 + 200 + notesH + 240;
+  const H = 640 + 250 + monthsH + 30 + 200 + notesH + 240 + 70;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
   g.direction = 'rtl'; g.textBaseline = 'middle';
@@ -1118,6 +1147,7 @@ function drawReceipt(r) {
   text('توقيع أمين الصندوق', W - 80, y + 150, 28, '#8AA0A8');
   text('توقيع الساكن', 80, y + 150, 28, '#8AA0A8', 'left');
   g.fillStyle = '#B7C9CD'; g.fillRect(W - 380, y + 210, 300, 2); g.fillRect(80, y + 210, 300, 2);
+  text('تنفيذ التطبيق: أنس أحمد رزق — 01001316485', W / 2, y + 275, 26, '#8AA0A8', 'center', 700, W - 100);
   return c;
 }
 
@@ -1762,10 +1792,10 @@ function syncHeaderAndCounts() {
   const hello = document.getElementById('appHello');
   const role = document.getElementById('appRole');
   const cnt = document.getElementById('unitsCountLabel');
-  if (hello) hello.textContent = 'مرحباً ' + (state.ownerName || 'أمين الصندوق');
-  if (role) role.textContent = 'Owner · ' + (state.buildingName || 'اسم العقار');
+  if (hello) hello.textContent = 'عقاري';
+  if (role) role.textContent = (state.buildingName || 'اسم العقار') + ' · رئيس الاتحاد: ' + (state.ownerName && state.ownerName !== 'رئيس الاتحاد' ? state.ownerName : '—') + ' ✏️';
   if (cnt) cnt.textContent = String((state.units || []).length);
-  document.title = (state.buildingName ? state.buildingName + ' — ' : '') + 'إدارة العمارة';
+  document.title = 'عقاري';
 }
 
 function loadSettingsForm() {
@@ -1781,10 +1811,17 @@ function loadSettingsForm() {
   document.getElementById('setDueDay').value = getDueDay();
 }
 
+function saveNames() {
+  state.buildingName = document.getElementById('setBuildingName').value.trim() || 'اسم العقار';
+  state.ownerName = document.getElementById('setOwnerName').value.trim() || 'رئيس الاتحاد';
+  if (!saveState()) return;
+  syncHeaderAndCounts(); showToast('تم حفظ الأسماء ✅');
+}
+
 function saveBuildingSettings(e) {
   e.preventDefault();
   const bName = (document.getElementById('setBuildingName').value || '').trim() || 'اسم العقار';
-  const oName = (document.getElementById('setOwnerName').value || '').trim() || 'أمين الصندوق';
+  const oName = (document.getElementById('setOwnerName').value || '').trim() || 'رئيس الاتحاد';
   const floors = Math.max(0, Number(document.getElementById('setFloorsCount').value || 0));
   const perFloor = Math.max(1, Number(document.getElementById('setAptsPerFloor').value || 1));
   const hasGround = document.getElementById('setHasGround').value === 'yes';
@@ -1889,7 +1926,7 @@ function renderAll() {
     ? late.slice(0, 5).map(r => `<div class="late-row"><div onclick="openUnitDetail('${r.apt}')"><b>شقة ${r.apt}</b> · ${r.name}<div class="late-amt">${fmt(r.arrears)}</div></div><button class="btn btn-success" onclick="sendWhatsAppToUnit('${r.apt}')">واتساب</button></div>`).join('')
       + (late.length > 5 ? `<button class="btn btn-outline" style="width:100%;margin-top:10px;" onclick="showTab('arrears')">عرض الكل</button>` : '')
     : '<div style="color:var(--muted);">كل الشقق مسددة 🎉</div>');
-  const lastBk = localStorage.getItem('building_manager_last_backup_v3');
+  const lastBk = localStorage.getItem('aqary_last_backup');
   document.getElementById('backupBanner').style.display = lastBk && (Date.now() - new Date(lastBk)) < 7 * 864e5 ? 'none' : 'flex';
 
   document.getElementById('recentReceiptsTable').innerHTML = state.receipts.length
@@ -1964,7 +2001,7 @@ renderAll();
 </script>
 
 <div id="installBar" style="display:none;position:fixed;bottom:14px;left:14px;right:14px;background:#0F4C5C;color:#fff;padding:12px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,0.22);z-index:999;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-  <div style="font-size:13px;font-weight:700;">📲 ثبّت «إدارة العمارة» كأيقونة على الشاشة الرئيسية</div>
+  <div style="font-size:13px;font-weight:700;">📲 ثبّت «عقاري» كأيقونة على الشاشة الرئيسية</div>
   <div style="display:flex;gap:8px;">
     <button id="btnInstallApp" style="background:#E36414;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:800;cursor:pointer;">تثبيت التطبيق</button>
     <button onclick="document.getElementById('installBar').style.display='none'" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.4);padding:8px 10px;border-radius:8px;cursor:pointer;">إغلاق</button>

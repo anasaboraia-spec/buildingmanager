@@ -1,10 +1,10 @@
-const CACHE_NAME = 'building-manager-template-v1-cache';
-const ASSETS = ['./', './index.html', './manifest.json', './sw.js'];
+const CACHE_NAME = 'aqary-v3';
+const ASSETS = ['./', './index.html', './manifest.json', './splash.jpg', './icon-192.png', './sw.js'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('building-manager-') && k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => (k.startsWith('aqary-') || k.startsWith('building-manager-template')) && k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;

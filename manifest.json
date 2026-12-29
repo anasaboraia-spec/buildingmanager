@@ -1,13 +1,13 @@
 {
-  "name": "إدارة العمارة واتحاد الملاك",
-  "short_name": "إدارة العمارة",
+  "name": "عقاري",
+  "short_name": "عقاري",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#F3F6F6",
-  "theme_color": "#0F4C5C",
+  "background_color": "#0f2b45",
+  "theme_color": "#111a38",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
@@ -30,5 +30,5 @@
       "purpose": "maskable"
     }
   ],
-  "description": "قالب فارغ لإدارة العمارة واتحاد الملاك: التحصيل والمصروفات والمتأخرات"
+  "description": "عقاري: إدارة العمارة واتحاد الملاك"
 }
